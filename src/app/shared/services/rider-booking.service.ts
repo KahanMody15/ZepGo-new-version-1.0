@@ -1,0 +1,345 @@
+import { Injectable } from '@angular/core';
+import { BehaviorSubject } from 'rxjs';
+import {
+  CityLandmark,
+  PaymentMethod,
+  RideBookingRecord,
+  RideLifecycleStatus,
+  SavedLocation,
+  VehicleCategory,
+  VehicleFareQuote
+} from './rider-booking.types';
+
+const TRIPS_KEY = 'zepgo_day3_trips';
+const SAVED_KEY = 'zepgo_day3_saved_locations';
+
+@Injectable({ providedIn: 'root' })
+export class RiderBookingService {
+  readonly cities = [
+    'Ahmedabad, IN',
+    'Surat, IN',
+    'Vadodara, IN',
+    'Rajkot, IN',
+    'Bhavnagar, IN',
+    'Gandhinagar, IN'
+  ];
+
+  readonly landmarks: CityLandmark[] = [
+    // Ahmedabad
+    { id: 'amd-nav', city: 'Ahmedabad, IN', name: 'Navrangpura Bus Stand, Ahmedabad', area: 'Central', lat: 23.037, lng: 72.561, mapX: 34, mapY: 54 },
+    { id: 'amd-air', city: 'Ahmedabad, IN', name: 'Sardar Vallabhbhai Patel Intl Airport (AMD)', area: 'Hansol', lat: 23.073, lng: 72.626, mapX: 78, mapY: 22 },
+    { id: 'amd-sg', city: 'Ahmedabad, IN', name: 'SG Highway, Bodakdev, Ahmedabad', area: 'West', lat: 23.040, lng: 72.507, mapX: 16, mapY: 48 },
+    { id: 'amd-kal', city: 'Ahmedabad, IN', name: 'Kalupur Railway Station, Ahmedabad', area: 'Old City', lat: 23.026, lng: 72.601, mapX: 62, mapY: 60 },
+    { id: 'amd-riv', city: 'Ahmedabad, IN', name: 'Sabarmati Riverfront, Ahmedabad', area: 'Riverfront', lat: 23.028, lng: 72.575, mapX: 48, mapY: 56 },
+    { id: 'amd-pra', city: 'Ahmedabad, IN', name: 'Prahlad Nagar Corporate Road, Ahmedabad', area: 'South West', lat: 23.012, lng: 72.511, mapX: 20, mapY: 74 },
+    // Surat
+    { id: 'srt-ada', city: 'Surat, IN', name: 'Adajan Circle, Surat', area: 'West', lat: 21.195, lng: 72.793, mapX: 26, mapY: 44 },
+    { id: 'srt-air', city: 'Surat, IN', name: 'Surat International Airport (STV)', area: 'Dumas', lat: 21.114, lng: 72.742, mapX: 18, mapY: 80 },
+    { id: 'srt-pip', city: 'Surat, IN', name: 'Piplod Dumas Road, Surat', area: 'South', lat: 21.158, lng: 72.775, mapX: 36, mapY: 66 },
+    { id: 'srt-stn', city: 'Surat, IN', name: 'Surat Railway Station', area: 'Central', lat: 21.205, lng: 72.841, mapX: 72, mapY: 36 },
+    // Vadodara
+    { id: 'bdq-alk', city: 'Vadodara, IN', name: 'Alkapuri, Vadodara', area: 'West', lat: 22.311, lng: 73.173, mapX: 30, mapY: 50 },
+    { id: 'bdq-air', city: 'Vadodara, IN', name: 'Vadodara Airport (BDQ)', area: 'Harni', lat: 22.336, lng: 73.226, mapX: 76, mapY: 26 },
+    { id: 'bdq-stn', city: 'Vadodara, IN', name: 'Sayajigunj Railway Station, Vadodara', area: 'Central', lat: 22.310, lng: 73.181, mapX: 48, mapY: 58 },
+    // Rajkot
+    { id: 'raj-rc', city: 'Rajkot, IN', name: 'Race Course Road, Rajkot', area: 'Central', lat: 22.303, lng: 70.795, mapX: 42, mapY: 50 },
+    { id: 'raj-kal', city: 'Rajkot, IN', name: 'Kalawad Road, Rajkot', area: 'West', lat: 22.288, lng: 70.768, mapX: 20, mapY: 64 },
+    { id: 'raj-air', city: 'Rajkot, IN', name: 'Rajkot International Airport (HSR)', area: 'Hirasar', lat: 22.385, lng: 71.031, mapX: 82, mapY: 24 },
+    // Bhavnagar
+    { id: 'bhv-wag', city: 'Bhavnagar, IN', name: 'Waghawadi Road, Bhavnagar', area: 'Central', lat: 21.764, lng: 72.144, mapX: 38, mapY: 52 },
+    { id: 'bhv-air', city: 'Bhavnagar, IN', name: 'Bhavnagar Airport (BHU)', area: 'Subhashnagar', lat: 21.752, lng: 72.185, mapX: 76, mapY: 60 },
+    { id: 'bhv-gar', city: 'Bhavnagar, IN', name: 'Gariyadhar Highway, Bhavnagar', area: 'West', lat: 21.732, lng: 72.102, mapX: 20, mapY: 74 },
+    // Gandhinagar
+    { id: 'gnd-sec', city: 'Gandhinagar, IN', name: 'Sector 11 Mahatma Mandir, Gandhinagar', area: 'Central', lat: 23.223, lng: 72.642, mapX: 44, mapY: 46 },
+    { id: 'gnd-gift', city: 'Gandhinagar, IN', name: 'GIFT City Tower, Gandhinagar', area: 'South East', lat: 23.160, lng: 72.684, mapX: 74, mapY: 72 },
+    { id: 'gnd-inf', city: 'Gandhinagar, IN', name: 'Infocity Gate, Gandhinagar', area: 'South', lat: 23.192, lng: 72.633, mapX: 28, mapY: 66 }
+  ];
+
+  private readonly savedSubject = new BehaviorSubject<SavedLocation[]>(this.loadSavedLocations());
+  readonly savedLocations$ = this.savedSubject.asObservable();
+
+  private readonly tripsSubject = new BehaviorSubject<RideBookingRecord[]>(this.loadTrips());
+  readonly trips$ = this.tripsSubject.asObservable();
+
+  private readonly draftRouteSubject = new BehaviorSubject<{
+    city: string;
+    pickup: string;
+    dropoff: string;
+    vehicle: VehicleCategory;
+  }>({
+    city: 'Ahmedabad, IN',
+    pickup: 'Navrangpura Bus Stand, Ahmedabad',
+    dropoff: 'Sardar Vallabhbhai Patel Intl Airport (AMD)',
+    vehicle: 'Sedan'
+  });
+  readonly draftRoute$ = this.draftRouteSubject.asObservable();
+
+  setDraftRoute(draft: Partial<{ city: string; pickup: string; dropoff: string; vehicle: VehicleCategory }>): void {
+    this.draftRouteSubject.next({ ...this.draftRouteSubject.value, ...draft });
+  }
+
+  getLandmarksForCity(city: string): CityLandmark[] {
+    return this.landmarks.filter((l) => l.city === city);
+  }
+
+  resolveLandmark(city: string, query: string, fallbackIndex = 0): CityLandmark {
+    const cityList = this.getLandmarksForCity(city);
+    const list = cityList.length ? cityList : this.landmarks;
+    const clean = query.trim().toLowerCase();
+    const matched = list.find(
+      (l) => l.name.toLowerCase() === clean || l.name.toLowerCase().includes(clean)
+    );
+    if (matched) return matched;
+
+    // Deterministic synthetic pin if user typed custom address
+    const base = list[fallbackIndex % list.length];
+    const hash = Array.from(clean || 'zepgo').reduce((acc, c) => acc + c.charCodeAt(0), 0);
+    return {
+      ...base,
+      id: `custom_${hash}`,
+      name: query.trim() || base.name,
+      mapX: 18 + (hash % 64),
+      mapY: 22 + ((hash * 7) % 56)
+    };
+  }
+
+  calculateRouteMetrics(city: string, pickupText: string, dropoffText: string): {
+    pickupPin: CityLandmark;
+    dropoffPin: CityLandmark;
+    distanceKm: number;
+    etaMin: number;
+  } {
+    const pickupPin = this.resolveLandmark(city, pickupText, 0);
+    const dropoffPin = this.resolveLandmark(city, dropoffText, 1);
+
+    const dx = dropoffPin.mapX - pickupPin.mapX;
+    const dy = dropoffPin.mapY - pickupPin.mapY;
+    const pixelDist = Math.sqrt(dx * dx + dy * dy);
+    const distanceKm = Number(Math.max(2.4, Math.min(34.5, pixelDist * 0.24)).toFixed(1));
+    const etaMin = Math.max(8, Math.round(distanceKm * 2.1 + 5));
+
+    return { pickupPin, dropoffPin, distanceKm, etaMin };
+  }
+
+  calculateVehicleQuotes(distanceKm: number, promoCode = ''): {
+    quotes: VehicleFareQuote[];
+    promoValid: boolean;
+    promoMessage: string;
+  } {
+    const code = promoCode.trim().toUpperCase();
+    const promoValid = code === 'ZEPGO20' || code === 'GREEN50';
+    const discountAmount = code === 'GREEN50' ? 50 : code === 'ZEPGO20' ? 20 : 0;
+
+    const specs: Array<{
+      category: VehicleCategory;
+      seats: string;
+      base: number;
+      perKm: number;
+      fee: number;
+      etaOffset: number;
+      tagline: string;
+    }> = [
+      { category: 'Bike', seats: '1 seat', base: 20, perKm: 7, fee: 5, etaOffset: 2, tagline: 'Fastest pickup • Helmet included' },
+      { category: 'Auto', seats: '3 seats', base: 25, perKm: 11, fee: 8, etaOffset: 3, tagline: 'Everyday metered-style comfort' },
+      { category: 'Sedan', seats: '4 seats', base: 65, perKm: 17, fee: 12, etaOffset: 4, tagline: 'AC comfort • Extra boot space' },
+      { category: 'SUV', seats: '6 seats', base: 95, perKm: 22, fee: 18, etaOffset: 6, tagline: 'Spacious family & airport SUV' }
+    ];
+
+    const quotes: VehicleFareQuote[] = specs.map((s) => {
+      const distanceCharge = Math.round(distanceKm * s.perKm);
+      const rawTotal = s.base + distanceCharge + s.fee;
+      const appliedDiscount = Math.min(discountAmount, Math.max(0, rawTotal - 20));
+      return {
+        category: s.category,
+        seats: s.seats,
+        etaMin: s.etaOffset,
+        baseFare: s.base,
+        distanceCharge,
+        platformFee: s.fee,
+        discount: appliedDiscount,
+        totalFare: rawTotal - appliedDiscount,
+        tagline: s.tagline
+      };
+    });
+
+    let promoMessage = '';
+    if (code) {
+      promoMessage = promoValid
+        ? `Promo ${code} applied (₹${discountAmount} demo savings).`
+        : `Promo "${code}" is invalid. Try ZEPGO20 or GREEN50.`;
+    }
+
+    return { quotes, promoValid, promoMessage };
+  }
+
+  createBooking(payload: {
+    city: string;
+    pickup: string;
+    dropoff: string;
+    distanceKm: number;
+    etaMin: number;
+    vehicle: VehicleCategory;
+    fareTotal: number;
+    discountApplied: number;
+    paymentMethod: PaymentMethod;
+    promoCode?: string;
+  }): RideBookingRecord {
+    const driversByVehicle: Record<VehicleCategory, { name: string; model: string; plate: string; rating: number }> = {
+      Bike: { name: 'Rohan Desai', model: 'Ather 450X EV', plate: 'GJ-01-ZB-4412', rating: 4.9 },
+      Auto: { name: 'Mahesh Solanki', model: 'Bajaj RE E-Auto', plate: 'GJ-01-ZA-1180', rating: 4.8 },
+      Sedan: { name: 'Karan Mehta', model: 'Tata Tigor EV', plate: 'GJ-01-ZS-7824', rating: 4.9 },
+      SUV: { name: 'Vikram Jadeja', model: 'BYD eMAX 7 SUV', plate: 'GJ-01-ZX-9031', rating: 4.95 }
+    };
+
+    const driver = driversByVehicle[payload.vehicle];
+    const booking: RideBookingRecord = {
+      id: `ZG-${Math.floor(100000 + Math.random() * 899999)}`,
+      city: payload.city,
+      pickup: payload.pickup,
+      dropoff: payload.dropoff,
+      distanceKm: payload.distanceKm,
+      etaMin: payload.etaMin,
+      vehicle: payload.vehicle,
+      fareTotal: payload.fareTotal,
+      paymentMethod: payload.paymentMethod,
+      promoCode: payload.promoCode || undefined,
+      discountApplied: payload.discountApplied,
+      status: 'accepted',
+      tripPin: String(Math.floor(1000 + Math.random() * 9000)),
+      driverName: driver.name,
+      driverRating: driver.rating,
+      vehicleModel: driver.model,
+      vehiclePlate: driver.plate,
+      createdAt: new Date().toISOString()
+    };
+
+    const updated = [booking, ...this.tripsSubject.value];
+    this.persistTrips(updated);
+    return booking;
+  }
+
+  updateBookingStatus(bookingId: string, status: RideLifecycleStatus): RideBookingRecord | null {
+    const list = this.tripsSubject.value.map((t) => (t.id === bookingId ? { ...t, status } : t));
+    this.persistTrips(list);
+    return list.find((t) => t.id === bookingId) || null;
+  }
+
+  rateBooking(bookingId: string, stars: number, tags: string[], comment: string): void {
+    const list = this.tripsSubject.value.map((t) =>
+      t.id === bookingId
+        ? { ...t, ratingStars: stars, ratingTags: tags, ratingComment: comment.trim() }
+        : t
+    );
+    this.persistTrips(list);
+  }
+
+  addSavedLocation(loc: Omit<SavedLocation, 'id'>): { ok: boolean; error?: string } {
+    if (!loc.label.trim() || !loc.address.trim()) {
+      return { ok: false, error: 'Please enter both a label and an address.' };
+    }
+    const item: SavedLocation = { ...loc, id: `loc_${Date.now()}` };
+    const updated = [item, ...this.savedSubject.value];
+    this.persistSaved(updated);
+    return { ok: true };
+  }
+
+  removeSavedLocation(id: string): void {
+    const updated = this.savedSubject.value.filter((l) => l.id !== id);
+    this.persistSaved(updated);
+  }
+
+  get activeRide(): RideBookingRecord | null {
+    return (
+      this.tripsSubject.value.find(
+        (t) => t.status !== 'completed' && t.status !== 'cancelled'
+      ) || null
+    );
+  }
+
+  get tripsSnapshot(): RideBookingRecord[] {
+    return this.tripsSubject.value;
+  }
+
+  private persistTrips(trips: RideBookingRecord[]): void {
+    this.tripsSubject.next(trips);
+    try {
+      localStorage.setItem(TRIPS_KEY, JSON.stringify(trips));
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  private persistSaved(locations: SavedLocation[]): void {
+    this.savedSubject.next(locations);
+    try {
+      localStorage.setItem(SAVED_KEY, JSON.stringify(locations));
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  private loadSavedLocations(): SavedLocation[] {
+    try {
+      const raw = localStorage.getItem(SAVED_KEY);
+      if (raw) return JSON.parse(raw) as SavedLocation[];
+    } catch {
+      // Ignore parse errors
+    }
+    return [
+      { id: 'loc_home', label: 'Home', address: 'Navrangpura Bus Stand, Ahmedabad', city: 'Ahmedabad, IN', tag: 'Home' },
+      { id: 'loc_work', label: 'Work', address: 'SG Highway, Bodakdev, Ahmedabad', city: 'Ahmedabad, IN', tag: 'Work' },
+      { id: 'loc_air', label: 'AMD Terminal', address: 'Sardar Vallabhbhai Patel Intl Airport (AMD)', city: 'Ahmedabad, IN', tag: 'Favorite' }
+    ];
+  }
+
+  private loadTrips(): RideBookingRecord[] {
+    try {
+      const raw = localStorage.getItem(TRIPS_KEY);
+      if (raw) return JSON.parse(raw) as RideBookingRecord[];
+    } catch {
+      // Ignore parse errors
+    }
+    return [
+      {
+        id: 'ZG-842190',
+        city: 'Ahmedabad, IN',
+        pickup: 'Navrangpura Bus Stand, Ahmedabad',
+        dropoff: 'Sardar Vallabhbhai Patel Intl Airport (AMD)',
+        distanceKm: 11.8,
+        etaMin: 26,
+        vehicle: 'Sedan',
+        fareTotal: 278,
+        paymentMethod: 'UPI (Demo)',
+        discountApplied: 0,
+        status: 'completed',
+        tripPin: '4921',
+        driverName: 'Karan Mehta',
+        driverRating: 4.9,
+        vehicleModel: 'Tata Tigor EV',
+        vehiclePlate: 'GJ-01-ZS-7824',
+        createdAt: new Date(Date.now() - 86400000 * 2).toISOString(),
+        ratingStars: 5,
+        ratingTags: ['On-time pickup', 'Clean vehicle']
+      },
+      {
+        id: 'ZG-731044',
+        city: 'Ahmedabad, IN',
+        pickup: 'SG Highway, Bodakdev, Ahmedabad',
+        dropoff: 'Sabarmati Riverfront, Ahmedabad',
+        distanceKm: 7.4,
+        etaMin: 19,
+        vehicle: 'Auto',
+        fareTotal: 114,
+        paymentMethod: 'Cash',
+        discountApplied: 0,
+        status: 'completed',
+        tripPin: '3108',
+        driverName: 'Mahesh Solanki',
+        driverRating: 4.8,
+        vehicleModel: 'Bajaj RE E-Auto',
+        vehiclePlate: 'GJ-01-ZA-1180',
+        createdAt: new Date(Date.now() - 86400000 * 5).toISOString()
+      }
+    ];
+  }
+}

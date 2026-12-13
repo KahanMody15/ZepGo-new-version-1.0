@@ -1,7 +1,9 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { AuthService } from '../../shared/services/auth.service';
+import { RiderBookingService } from '../../shared/services/rider-booking.service';
 
 @Component({
   selector: 'app-auth-page',
@@ -10,15 +12,29 @@ import { ActivatedRoute, RouterModule } from '@angular/router';
   template: `
     <main class="zg-auth-wrap">
       <div class="zg-auth-card">
-        <div class="zg-auth-badge">ZepGo Account</div>
-        <h1>{{ mode === 'login' ? 'Welcome back' : 'Create your ZepGo account' }}</h1>
+        <div class="zg-auth-top-row">
+          <span class="zg-auth-badge">Demo Auth Sandbox</span>
+          <span class="zg-no-id-note">No real ID docs required</span>
+        </div>
+
+        <h1>{{ mode === 'login' ? 'Sign in to ZepGo' : 'Create your ZepGo account' }}</h1>
         <p class="zg-auth-sub">
           {{
             mode === 'login'
-              ? 'Sign in to view ride estimates, reservations, and upcoming trips.'
-              : 'Get started in minutes as a Rider or Driver partner.'
+              ? 'Access your saved locations, fare estimates, live ride status, and trip history.'
+              : 'Register in demo mode as a Rider or Driver without real identity documents.'
           }}
         </p>
+
+        <button type="button" class="zg-demo-quick-btn" (click)="useDemoRider()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          <span>Continue with Test Rider Account (Aarav Patel)</span>
+        </button>
+
+        <div class="zg-divider-row"><span>or continue with credentials</span></div>
 
         <div class="zg-role-tabs" role="tablist">
           <button
@@ -42,17 +58,24 @@ import { ActivatedRoute, RouterModule } from '@angular/router';
         <form (ngSubmit)="submit()" class="zg-auth-form">
           <label *ngIf="mode === 'signup'">
             <span>Full name</span>
-            <input type="text" [(ngModel)]="fullName" name="fullName" placeholder="e.g. Aarav Patel" required />
+            <input type="text" [(ngModel)]="fullName" name="fullName" placeholder="e.g. Aarav Patel" />
+          </label>
+
+          <label *ngIf="mode === 'signup'">
+            <span>Primary city</span>
+            <select [(ngModel)]="city" name="city">
+              <option *ngFor="let c of cities" [value]="c">{{ c }}</option>
+            </select>
           </label>
 
           <label>
             <span>Email or mobile number</span>
-            <input type="text" [(ngModel)]="identifier" name="identifier" placeholder="name@example.com or +91 98765 43210" required />
+            <input type="text" [(ngModel)]="identifier" name="identifier" placeholder="rider@zepgo.demo or +91 98765 43210" />
           </label>
 
           <label>
-            <span>Password</span>
-            <input type="password" [(ngModel)]="password" name="password" placeholder="Enter password" required />
+            <span>Password (min. 6 characters)</span>
+            <input type="password" [(ngModel)]="password" name="password" placeholder="Enter password" />
           </label>
 
           <p class="zg-auth-error" *ngIf="errorMessage">{{ errorMessage }}</p>
@@ -61,10 +84,6 @@ import { ActivatedRoute, RouterModule } from '@angular/router';
             {{ mode === 'login' ? 'Log in as ' + role : 'Sign up as ' + role }}
           </button>
         </form>
-
-        <div class="zg-auth-success" *ngIf="submittedMessage">
-          {{ submittedMessage }}
-        </div>
 
         <div class="zg-auth-switch">
           <span *ngIf="mode === 'login'">
@@ -79,42 +98,87 @@ import { ActivatedRoute, RouterModule } from '@angular/router';
   `,
   styles: [`
     .zg-auth-wrap {
-      min-height: calc(100vh - 200px);
+      min-height: calc(100vh - 180px);
       background-color: #ffffff;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 48px 16px;
+      padding: 40px 16px;
     }
     .zg-auth-card {
       width: 100%;
-      max-width: 430px;
+      max-width: 450px;
       border: 1px solid var(--zg-border);
       border-radius: 16px;
-      padding: 32px;
+      padding: 30px;
       background: #ffffff;
       box-shadow: var(--zg-shadow-md);
     }
+    .zg-auth-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
     .zg-auth-badge {
-      display: inline-block;
       padding: 4px 10px;
       border-radius: 9999px;
       background: var(--zg-green-tint);
       color: var(--zg-green-active);
       font-size: 12px;
       font-weight: 700;
-      margin-bottom: 12px;
+    }
+    .zg-no-id-note {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--zg-text-muted);
     }
     h1 {
       margin: 0 0 8px;
-      font-size: 28px;
+      font-size: 27px;
       font-weight: 800;
       letter-spacing: -0.02em;
     }
     .zg-auth-sub {
-      margin: 0 0 20px;
+      margin: 0 0 18px;
       font-size: 14px;
       color: var(--zg-text-muted);
+    }
+    .zg-demo-quick-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--zg-green);
+      background: var(--zg-green-tint);
+      color: var(--zg-green-active);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .zg-demo-quick-btn:hover {
+      background: #dcf2e0;
+    }
+    .zg-divider-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 18px 0;
+      color: var(--zg-text-muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .zg-divider-row::before,
+    .zg-divider-row::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--zg-border);
     }
     .zg-role-tabs {
       display: grid;
@@ -123,7 +187,7 @@ import { ActivatedRoute, RouterModule } from '@angular/router';
       padding: 4px;
       background: var(--zg-surface);
       border-radius: 10px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
     .zg-role-tab {
       border: none;
@@ -143,24 +207,26 @@ import { ActivatedRoute, RouterModule } from '@angular/router';
     .zg-auth-form {
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 13px;
     }
     .zg-auth-form label {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
       font-size: 13px;
       font-weight: 600;
     }
-    .zg-auth-form input {
-      height: 46px;
+    .zg-auth-form input,
+    .zg-auth-form select {
+      height: 45px;
       padding: 0 14px;
       border-radius: 8px;
       border: 1.5px solid transparent;
       background: var(--zg-surface);
       font-size: 15px;
     }
-    .zg-auth-form input:focus {
+    .zg-auth-form input:focus,
+    .zg-auth-form select:focus {
       outline: none;
       background: #ffffff;
       border-color: var(--zg-green);
@@ -175,17 +241,8 @@ import { ActivatedRoute, RouterModule } from '@angular/router';
       font-size: 13px;
       color: #b91c1c;
     }
-    .zg-auth-success {
-      margin-top: 16px;
-      padding: 12px;
-      border-radius: 8px;
-      background: var(--zg-green-tint);
-      border-left: 4px solid var(--zg-green);
-      font-size: 13px;
-      color: #141414;
-    }
     .zg-auth-switch {
-      margin-top: 20px;
+      margin-top: 18px;
       text-align: center;
       font-size: 14px;
       color: var(--zg-text-muted);
@@ -198,32 +255,50 @@ import { ActivatedRoute, RouterModule } from '@angular/router';
 })
 export class AuthPageComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly auth = inject(AuthService);
+  private readonly booking = inject(RiderBookingService);
 
+  readonly cities = this.booking.cities;
   mode: 'login' | 'signup' = 'login';
   role: 'rider' | 'driver' = 'rider';
   fullName = '';
+  city = 'Ahmedabad, IN';
   identifier = '';
   password = '';
   errorMessage = '';
-  submittedMessage = '';
 
   ngOnInit(): void {
-    const routeMode = this.route.snapshot.data['mode'];
-    if (routeMode === 'signup' || routeMode === 'login') {
-      this.mode = routeMode;
-    }
+    this.route.data.subscribe((data) => {
+      const routeMode = data['mode'];
+      if (routeMode === 'signup' || routeMode === 'login') {
+        this.mode = routeMode;
+      }
+    });
+  }
+
+  useDemoRider(): void {
+    this.auth.loginWithTestAccount('rider');
+    this.router.navigate(['/rider']);
   }
 
   submit(): void {
-    if (!this.identifier.trim() || !this.password.trim() || (this.mode === 'signup' && !this.fullName.trim())) {
-      this.errorMessage = 'Please complete all required fields.';
-      this.submittedMessage = '';
+    const result =
+      this.mode === 'login'
+        ? this.auth.login(this.identifier, this.password, this.role)
+        : this.auth.register({
+            fullName: this.fullName,
+            identifier: this.identifier,
+            password: this.password,
+            role: this.role,
+            city: this.city
+          });
+
+    if (!result.ok) {
+      this.errorMessage = result.error || 'Please check your entries.';
       return;
     }
     this.errorMessage = '';
-    this.submittedMessage =
-      this.mode === 'login'
-        ? `Demo ${this.role} login validated for ${this.identifier}. Full sandbox authentication will be connected in Day 3.`
-        : `Demo ${this.role} registration preview ready for ${this.fullName}. Full onboarding arrives in Day 3.`;
+    this.router.navigate(['/rider']);
   }
 }

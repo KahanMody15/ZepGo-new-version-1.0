@@ -1,0 +1,386 @@
+<app-subnav title="Rider Booking" [links]="subnavLinks"></app-subnav>
+
+<main class="zg-booking-page">
+  <div class="zg-container">
+    <div class="zg-booking-layout">
+      <!-- LEFT PANEL: Search, Vehicles, Confirmation, Active Status & Rating -->
+      <section class="zg-booking-panel">
+        <!-- Demo Mode Status Bar -->
+        <div class="zg-demo-banner">
+          <span class="zg-demo-pill">DEMO MODE</span>
+          <span *ngIf="auth.user$ | async as user; else guestNotice">
+            Signed in as <strong>{{ user.fullName }}</strong>
+          </span>
+          <ng-template #guestNotice>
+            <span>Booking works in demo mode without live credentials. <a routerLink="/login">Sign in</a></span>
+          </ng-template>
+        </div>
+
+        <!-- STEP 1: ROUTE & VEHICLE SELECTION -->
+        <ng-container *ngIf="step === 'route'">
+          <div class="zg-panel-head">
+            <h1>Plan your ride</h1>
+            <select [(ngModel)]="selectedCity" (ngModelChange)="onCityChange()" aria-label="Select city" class="zg-city-select">
+              <option *ngFor="let c of cities" [value]="c">{{ c }}</option>
+            </select>
+          </div>
+
+          <!-- Saved Locations Shortcut Bar -->
+          <div class="zg-saved-bar" *ngIf="savedLocations.length">
+            <div class="zg-saved-bar-top">
+              <span>Saved places</span>
+              <div class="zg-target-switch">
+                <button type="button" [class.active]="savedAssignTarget === 'pickup'" (click)="savedAssignTarget = 'pickup'">
+                  Set pickup
+                </button>
+                <button type="button" [class.active]="savedAssignTarget === 'dropoff'" (click)="savedAssignTarget = 'dropoff'">
+                  Set dropoff
+                </button>
+              </div>
+            </div>
+            <div class="zg-saved-chips">
+              <button
+                type="button"
+                *ngFor="let loc of savedLocations"
+                class="zg-saved-chip"
+                (click)="applySavedLocation(loc)"
+              >
+                <strong>{{ loc.label }}</strong>
+              </button>
+            </div>
+          </div>
+
+          <!-- Pickup & Dropoff Inputs -->
+          <div class="zg-route-box">
+            <div class="zg-field-row">
+              <span class="zg-pin-badge pickup">A</span>
+              <input
+                type="text"
+                [(ngModel)]="pickupQuery"
+                (focus)="activeAutocomplete = 'pickup'"
+                (ngModelChange)="recalculateRoute()"
+                placeholder="Enter pickup location"
+                aria-label="Pickup location"
+              />
+            </div>
+
+            <div class="zg-autocomplete-list" *ngIf="activeAutocomplete === 'pickup'">
+              <button type="button" *ngFor="let item of filteredLandmarks" (click)="selectAutocomplete('pickup', item.name)">
+                <strong>{{ item.name }}</strong>
+                <span>{{ item.area }}</span>
+              </button>
+              <button type="button" class="zg-close-auto" (click)="activeAutocomplete = null">Close suggestions</button>
+            </div>
+
+            <div class="zg-swap-row">
+              <button type="button" class="zg-swap-btn" (click)="swapLocations()" title="Swap pickup and dropoff">
+                &#8645; Swap
+              </button>
+            </div>
+
+            <div class="zg-field-row">
+              <span class="zg-pin-badge dropoff">B</span>
+              <input
+                type="text"
+                [(ngModel)]="dropoffQuery"
+                (focus)="activeAutocomplete = 'dropoff'"
+                (ngModelChange)="recalculateRoute()"
+                placeholder="Where to?"
+                aria-label="Dropoff location"
+              />
+            </div>
+
+            <div class="zg-autocomplete-list" *ngIf="activeAutocomplete === 'dropoff'">
+              <button type="button" *ngFor="let item of filteredLandmarks" (click)="selectAutocomplete('dropoff', item.name)">
+                <strong>{{ item.name }}</strong>
+                <span>{{ item.area }}</span>
+              </button>
+              <button type="button" class="zg-close-auto" (click)="activeAutocomplete = null">Close suggestions</button>
+            </div>
+          </div>
+
+          <p class="zg-error-msg" *ngIf="routeError">{{ routeError }}</p>
+
+          <!-- Vehicle Options List (Bike, Auto, Sedan, SUV) -->
+          <div class="zg-vehicles-section" *ngIf="!routeError">
+            <div class="zg-vehicles-header">
+              <h2>Choose a ride</h2>
+              <span>{{ distanceKm }} km &bull; ~{{ etaMin }} min</span>
+            </div>
+
+            <div class="zg-vehicle-list">
+              <button
+                type="button"
+                *ngFor="let q of quotes"
+                class="zg-vehicle-card"
+                [class.selected]="selectedVehicle === q.category"
+                (click)="selectedVehicle = q.category"
+              >
+                <div class="zg-vehicle-left">
+                  <div class="zg-vehicle-title-row">
+                    <strong>ZepGo {{ q.category }}</strong>
+                    <span class="zg-seats-pill">{{ q.seats }}</span>
+                  </div>
+                  <p>{{ q.etaMin }} min away &bull; {{ q.tagline }}</p>
+                </div>
+                <div class="zg-vehicle-price">
+                  <strong>&#8377;{{ q.totalFare }}</strong>
+                  <span *ngIf="q.discount > 0" class="zg-discount-note">-&#8377;{{ q.discount }} off</span>
+                </div>
+              </button>
+            </div>
+
+            <!-- Selected Fare Breakdown -->
+            <div class="zg-fare-breakdown" *ngIf="selectedQuote as sq">
+              <span>Base &#8377;{{ sq.baseFare }}</span>
+              <span>+ Distance &#8377;{{ sq.distanceCharge }}</span>
+              <span>+ Fee &#8377;{{ sq.platformFee }}</span>
+              <strong *ngIf="sq.discount > 0" style="color: #019314;">− Promo &#8377;{{ sq.discount }}</strong>
+            </div>
+
+            <button type="button" class="zg-btn zg-btn-primary zg-full-btn" (click)="proceedToConfirm()">
+              Select {{ selectedVehicle }} &bull; &#8377;{{ selectedQuote?.totalFare }}
+            </button>
+          </div>
+        </ng-container>
+
+        <!-- STEP 2: CONFIRMATION & PAYMENT SELECTION -->
+        <ng-container *ngIf="step === 'confirm'">
+          <button type="button" class="zg-back-btn" (click)="step = 'route'">&larr; Change route or vehicle</button>
+          <h1>Confirm your ride</h1>
+
+          <div class="zg-summary-box">
+            <div class="zg-summary-row">
+              <span>Pickup</span>
+              <strong>{{ pickupQuery }}</strong>
+            </div>
+            <div class="zg-summary-row">
+              <span>Dropoff</span>
+              <strong>{{ dropoffQuery }}</strong>
+            </div>
+            <div class="zg-summary-row">
+              <span>Vehicle &amp; Estimate</span>
+              <strong>ZepGo {{ selectedVehicle }} &bull; {{ distanceKm }} km (~{{ etaMin }} min)</strong>
+            </div>
+            <div class="zg-summary-row total">
+              <span>Total fare</span>
+              <strong>&#8377;{{ selectedQuote?.totalFare }}</strong>
+            </div>
+          </div>
+
+          <!-- Promo Code -->
+          <div class="zg-promo-box">
+            <label>Promo code (demo: try <code>ZEPGO20</code> or <code>GREEN50</code>)</label>
+            <div class="zg-promo-row">
+              <input type="text" [(ngModel)]="promoInput" placeholder="Enter promo code" />
+              <button type="button" class="zg-btn zg-btn-secondary" (click)="applyPromo()">Apply</button>
+            </div>
+            <p *ngIf="promoMessage" [class.zg-error-msg]="promoIsError" [class.zg-ok-msg]="!promoIsError">
+              {{ promoMessage }}
+            </p>
+          </div>
+
+          <!-- Payment Selection -->
+          <div class="zg-payment-box">
+            <h2>Payment method</h2>
+            <div class="zg-payment-options">
+              <button
+                type="button"
+                *ngFor="let pm of paymentMethods"
+                class="zg-pay-chip"
+                [class.active]="selectedPayment === pm"
+                (click)="selectedPayment = pm"
+              >
+                {{ pm }}
+              </button>
+            </div>
+          </div>
+
+          <div class="zg-confirm-actions">
+            <button type="button" class="zg-btn zg-btn-primary zg-full-btn" (click)="confirmBooking(true)">
+              Confirm {{ selectedVehicle }} Ride (&#8377;{{ selectedQuote?.totalFare }})
+            </button>
+          </div>
+        </ng-container>
+
+        <!-- STEP 3: LIVE RIDE STATUS, PIN, CANCEL & RATING -->
+        <ng-container *ngIf="step === 'active' && activeRide as ride">
+          <div class="zg-status-header">
+            <div>
+              <span class="zg-status-pill" [class.cancelled]="ride.status === 'cancelled'" [class.done]="ride.status === 'completed'">
+                {{
+                  ride.status === 'accepted' ? 'Driver assigned' :
+                  ride.status === 'arrived' ? 'Driver arrived at pickup' :
+                  ride.status === 'in_progress' ? 'Trip in progress' :
+                  ride.status === 'completed' ? 'Trip completed' :
+                  'Ride cancelled'
+                }}
+              </span>
+              <h1>Booking {{ ride.id }}</h1>
+            </div>
+            <div class="zg-pin-card" *ngIf="ride.status !== 'completed' && ride.status !== 'cancelled'">
+              <span>Trip PIN</span>
+              <strong>{{ ride.tripPin }}</strong>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="zg-stepper" *ngIf="ride.status !== 'cancelled'">
+            <div class="zg-step-item active">Assigned</div>
+            <div class="zg-step-item" [class.active]="ride.status === 'arrived' || ride.status === 'in_progress' || ride.status === 'completed'">Arrived</div>
+            <div class="zg-step-item" [class.active]="ride.status === 'in_progress' || ride.status === 'completed'">On Trip</div>
+            <div class="zg-step-item" [class.active]="ride.status === 'completed'">Completed</div>
+          </div>
+
+          <!-- Driver & Vehicle Card -->
+          <div class="zg-driver-card">
+            <div>
+              <strong>{{ ride.driverName }} &bull; &#9733; {{ ride.driverRating }}</strong>
+              <p>{{ ride.vehicleModel }} ({{ ride.vehicle }}) &bull; {{ ride.vehiclePlate }}</p>
+              <p>{{ ride.pickup }} &rarr; {{ ride.dropoff }}</p>
+            </div>
+            <div class="zg-driver-fare">
+              <strong>&#8377;{{ ride.fareTotal }}</strong>
+              <span>{{ ride.paymentMethod }}</span>
+            </div>
+          </div>
+
+          <!-- Demo Status Controls while Ride is Ongoing -->
+          <div class="zg-demo-controls" *ngIf="ride.status !== 'completed' && ride.status !== 'cancelled'">
+            <button type="button" class="zg-btn zg-btn-primary" (click)="advanceDemoStatus()">
+              Simulate Next Stage (Demo) &rarr;
+            </button>
+            <button type="button" class="zg-btn zg-btn-outline" (click)="cancelConfirmOpen = !cancelConfirmOpen">
+              Cancel Ride
+            </button>
+          </div>
+
+          <div class="zg-cancel-confirm" *ngIf="cancelConfirmOpen && ride.status !== 'completed' && ride.status !== 'cancelled'">
+            <p>Are you sure you want to cancel this demo ride?</p>
+            <div style="display: flex; gap: 10px;">
+              <button type="button" class="zg-btn zg-btn-dark" (click)="cancelActiveRide()">Yes, cancel ride</button>
+              <button type="button" class="zg-btn zg-btn-secondary" (click)="cancelConfirmOpen = false">Keep ride</button>
+            </div>
+          </div>
+
+          <!-- Receipt & Rating Card on Completion -->
+          <div class="zg-rating-card" *ngIf="ride.status === 'completed'">
+            <h2>Rate your driver</h2>
+            <p>How was your {{ ride.vehicle }} ride with {{ ride.driverName }}?</p>
+
+            <div class="zg-stars-row">
+              <button
+                type="button"
+                *ngFor="let s of [1, 2, 3, 4, 5]"
+                class="zg-star-btn"
+                [class.filled]="s <= ratingStars"
+                (click)="ratingStars = s"
+                [attr.aria-label]="'Rate ' + s + ' stars'"
+              >
+                &#9733;
+              </button>
+            </div>
+
+            <div class="zg-tag-chips">
+              <button
+                type="button"
+                *ngFor="let t of feedbackTagOptions"
+                class="zg-tag-chip"
+                [class.active]="selectedTags.includes(t)"
+                (click)="toggleTag(t)"
+              >
+                {{ t }}
+              </button>
+            </div>
+
+            <textarea
+              [(ngModel)]="ratingComment"
+              rows="2"
+              placeholder="Optional trip feedback..."
+              class="zg-rating-notes"
+            ></textarea>
+
+            <div class="zg-rating-actions">
+              <button type="button" class="zg-btn zg-btn-primary" (click)="submitRating()">
+                {{ ratingSubmitted ? 'Rating Saved!' : 'Submit Rating' }}
+              </button>
+              <a routerLink="/trips" class="zg-btn zg-btn-secondary">View Trip History</a>
+              <button type="button" class="zg-btn zg-btn-outline" (click)="startNewRide()">Book Another Ride</button>
+            </div>
+          </div>
+
+          <div class="zg-rating-actions" *ngIf="ride.status === 'cancelled'" style="margin-top: 16px;">
+            <button type="button" class="zg-btn zg-btn-primary" (click)="startNewRide()">Book Another Ride</button>
+            <a routerLink="/trips" class="zg-btn zg-btn-secondary">View Trip History</a>
+          </div>
+        </ng-container>
+      </section>
+
+      <!-- RIGHT PANEL: Interactive Mock Map Canvas -->
+      <aside class="zg-map-panel">
+        <div class="zg-map-header">
+          <div>
+            <strong>{{ selectedCity }}</strong>
+            <span>Interactive Mock Map &bull; Click any landmark pin to set route</span>
+          </div>
+          <span class="zg-mock-badge">Mock Map Data</span>
+        </div>
+
+        <div class="zg-map-canvas">
+          <svg viewBox="0 0 100 100" class="zg-map-svg" role="img" aria-label="Interactive mock city route map">
+            <!-- Soft green & white street grid -->
+            <rect width="100" height="100" fill="#eef6ef" />
+            <path d="M 0 25 H 100 M 0 50 H 100 M 0 75 H 100 M 25 0 V 100 M 50 0 V 100 M 75 0 V 100" stroke="#ffffff" stroke-width="1.4" />
+            <path d="M 0 15 Q 40 35 100 20" stroke="#cbe7cf" stroke-width="3" fill="none" />
+            <path d="M 10 90 Q 55 55 95 65" stroke="#d9ebd9" stroke-width="2.4" fill="none" />
+
+            <!-- Route Line -->
+            <path
+              *ngIf="!routeError && routePathD"
+              [attr.d]="routePathD"
+              stroke="#019314"
+              stroke-width="1.8"
+              stroke-dasharray="3 2"
+              fill="none"
+            />
+
+            <!-- All City Landmarks (clickable) -->
+            <g *ngFor="let lm of cityLandmarks" class="zg-map-node" (click)="clickMapLandmark(lm)">
+              <circle [attr.cx]="lm.mapX" [attr.cy]="lm.mapY" r="2.2" fill="#6b7280" opacity="0.65" />
+            </g>
+
+            <!-- Pickup Pin A -->
+            <g *ngIf="pickupPin">
+              <circle [attr.cx]="pickupPin.mapX" [attr.cy]="pickupPin.mapY" r="4.6" fill="#019314" />
+              <text [attr.x]="pickupPin.mapX" [attr.y]="pickupPin.mapY + 1.5" text-anchor="middle" fill="#ffffff" font-size="4.2" font-weight="bold">A</text>
+            </g>
+
+            <!-- Dropoff Pin B -->
+            <g *ngIf="dropoffPin && !routeError">
+              <circle [attr.cx]="dropoffPin.mapX" [attr.cy]="dropoffPin.mapY" r="4.6" fill="#111827" />
+              <text [attr.x]="dropoffPin.mapX" [attr.y]="dropoffPin.mapY + 1.5" text-anchor="middle" fill="#ffffff" font-size="4.2" font-weight="bold">B</text>
+            </g>
+
+            <!-- Live Simulated Driver Marker -->
+            <g *ngIf="step === 'active' && activeRide && activeRide.status !== 'cancelled'">
+              <circle [attr.cx]="driverMapPos.x" [attr.cy]="driverMapPos.y" r="4" fill="#ffffff" stroke="#019314" stroke-width="1.5" />
+              <circle [attr.cx]="driverMapPos.x" [attr.cy]="driverMapPos.y" r="1.7" fill="#019314" />
+            </g>
+          </svg>
+
+          <!-- Floating ETA & Distance Chip -->
+          <div class="zg-map-eta-chip" *ngIf="!routeError">
+            <strong>{{ distanceKm }} km</strong>
+            <span>~{{ etaMin }} min ETA</span>
+          </div>
+        </div>
+
+        <div class="zg-map-legend">
+          <span><i class="dot green"></i> Pickup (A)</span>
+          <span><i class="dot dark"></i> Dropoff (B)</span>
+          <span><i class="dot live"></i> Simulated Driver</span>
+        </div>
+      </aside>
+    </div>
+  </div>
+</main>

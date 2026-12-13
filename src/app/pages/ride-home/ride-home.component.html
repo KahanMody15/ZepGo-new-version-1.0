@@ -184,8 +184,10 @@
         </div>
 
         <div class="zg-fare-preview-footer">
-          <span class="zg-demo-note">Sample Day 1 prototype estimates. Full interactive map &amp; booking flow arrives in Day 3.</span>
-          <a routerLink="/login" class="zg-btn zg-btn-primary">Continue with {{ selectedVehicle }}</a>
+          <span class="zg-demo-note">Sample demo fare estimates using mock route metrics.</span>
+          <button type="button" (click)="continueToBooking()" class="zg-btn zg-btn-primary">
+            Continue with {{ selectedVehicle }}
+          </button>
         </div>
       </div>
     </div>

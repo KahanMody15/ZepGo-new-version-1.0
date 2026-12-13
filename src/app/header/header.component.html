@@ -103,12 +103,49 @@
       <a routerLink="/help" routerLinkActive="active" (click)="closeAll()" class="zg-nav-pill zg-desktop-only">
         Help
       </a>
-      <a routerLink="/login" routerLinkActive="active" (click)="closeAll()" class="zg-nav-pill zg-desktop-only">
-        Log in
-      </a>
-      <a routerLink="/signup" (click)="closeAll()" class="zg-signup-pill">
-        Sign up
-      </a>
+
+      <ng-container *ngIf="auth.user$ | async as user; else guestAuth">
+        <a routerLink="/rider" routerLinkActive="active" (click)="closeAll()" class="zg-nav-pill zg-desktop-only">
+          Book ride
+        </a>
+        <div class="zg-nav-dropdown zg-desktop-only">
+          <button
+            type="button"
+            class="zg-signup-pill"
+            (click)="toggleAccountDropdown($event)"
+            aria-haspopup="true"
+            [attr.aria-expanded]="isAccountOpen"
+          >
+            {{ user.fullName.split(' ')[0] }} &#9662;
+          </button>
+          <div class="zg-dropdown-menu zg-dropdown-menu-sm" *ngIf="isAccountOpen" role="menu">
+            <a routerLink="/rider" (click)="closeAll()" class="zg-dropdown-item" role="menuitem">
+              <strong>Book a ride</strong>
+              <span>Map, fares &amp; live status</span>
+            </a>
+            <a routerLink="/trips" (click)="closeAll()" class="zg-dropdown-item" role="menuitem">
+              <strong>Trip History</strong>
+              <span>Receipts &amp; driver ratings</span>
+            </a>
+            <a routerLink="/profile" (click)="closeAll()" class="zg-dropdown-item" role="menuitem">
+              <strong>Profile &amp; Saved</strong>
+              <span>Account &amp; favorite places</span>
+            </a>
+            <button type="button" (click)="logout()" class="zg-dropdown-item" role="menuitem" style="color: #b91c1c;">
+              <strong>Log out</strong>
+            </button>
+          </div>
+        </div>
+      </ng-container>
+
+      <ng-template #guestAuth>
+        <a routerLink="/login" routerLinkActive="active" (click)="closeAll()" class="zg-nav-pill zg-desktop-only">
+          Log in
+        </a>
+        <a routerLink="/signup" (click)="closeAll()" class="zg-signup-pill">
+          Sign up
+        </a>
+      </ng-template>
 
       <button
         type="button"
@@ -140,11 +177,17 @@
       <a routerLink="/cities" routerLinkActive="active" (click)="closeAll()" class="zg-mobile-link">Cities</a>
       <a routerLink="/contact" routerLinkActive="active" (click)="closeAll()" class="zg-mobile-link">Contact</a>
       <a routerLink="/help" routerLinkActive="active" (click)="closeAll()" class="zg-mobile-link">Help</a>
+      <a routerLink="/rider" routerLinkActive="active" (click)="closeAll()" class="zg-mobile-link">Book a ride</a>
+      <a routerLink="/trips" routerLinkActive="active" (click)="closeAll()" class="zg-mobile-link">Trip History</a>
+      <a routerLink="/profile" routerLinkActive="active" (click)="closeAll()" class="zg-mobile-link">Profile &amp; Saved</a>
       <div class="zg-mobile-divider"></div>
-      <div class="zg-mobile-auth-row">
+      <div class="zg-mobile-auth-row" *ngIf="!(auth.user$ | async); else mobileLoggedIn">
         <a routerLink="/login" (click)="closeAll()" class="zg-btn zg-btn-outline zg-mobile-btn">Log in</a>
         <a routerLink="/signup" (click)="closeAll()" class="zg-btn zg-btn-primary zg-mobile-btn">Sign up</a>
       </div>
+      <ng-template #mobileLoggedIn>
+        <button type="button" (click)="logout()" class="zg-btn zg-btn-outline zg-mobile-btn">Log out</button>
+      </ng-template>
     </nav>
   </div>
 </header>

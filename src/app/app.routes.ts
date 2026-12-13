@@ -7,6 +7,9 @@ import { BusinessPageComponent } from './pages/business-page/business-page.compo
 import { AboutPageComponent } from './pages/about-page/about-page.component';
 import { HelpPageComponent } from './pages/help-page/help-page.component';
 import { AuthPageComponent } from './pages/auth-page/auth-page.component';
+import { RiderBookingComponent } from './pages/rider-booking/rider-booking.component';
+import { ProfilePageComponent } from './pages/profile-page/profile-page.component';
+import { TripsPageComponent } from './pages/trips-page/trips-page.component';
 import { ServicePageComponent } from './pages/service-page/service-page.component';
 import { SafetyPageComponent } from './pages/safety-page/safety-page.component';
 import { CitiesPageComponent } from './pages/cities-page/cities-page.component';
@@ -16,7 +19,6 @@ import { LegalPageComponent } from './pages/legal-page/legal-page.component';
 import { InvestComponent } from './invest/invest.component';
 import { DeleteAccountComponent } from './delete-account/delete-account.component';
 import { BookingComponent } from './booking/booking.component';
-import { TripDetailsComponent } from './trip-details/trip-details.component';
 
 export const routes: Routes = [
   { path: '', component: RideHomeComponent },
@@ -45,6 +47,9 @@ export const routes: Routes = [
 
   { path: 'login', component: AuthPageComponent, data: { mode: 'login' } },
   { path: 'signup', component: AuthPageComponent, data: { mode: 'signup' } },
+  { path: 'rider', component: RiderBookingComponent },
+  { path: 'profile', component: ProfilePageComponent },
+  { path: 'trips', component: TripsPageComponent },
 
   { path: 'privacy', component: LegalPageComponent, data: { docKey: 'privacy' } },
   { path: 'term', component: LegalPageComponent, data: { docKey: 'terms' } },
@@ -54,7 +59,7 @@ export const routes: Routes = [
 
   { path: 'invest', component: InvestComponent },
   { path: 'delete-account', component: DeleteAccountComponent },
-  { path: 'booking', component: TripDetailsComponent },
+  { path: 'booking', component: RiderBookingComponent },
   { path: 'booking/form', component: BookingComponent },
 
   { path: '**', redirectTo: '' }

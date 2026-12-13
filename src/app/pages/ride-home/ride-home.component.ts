@@ -1,8 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { SubnavComponent, SubnavLink } from '../../shared/subnav/subnav.component';
+import { RiderBookingService } from '../../shared/services/rider-booking.service';
+import { VehicleCategory } from '../../shared/services/rider-booking.types';
 
 interface SuggestionCard {
   id: string;
@@ -35,6 +37,9 @@ interface FaqItem {
   styleUrls: ['./ride-home.component.css']
 })
 export class RideHomeComponent {
+  private readonly router = inject(Router);
+  private readonly bookingService = inject(RiderBookingService);
+
   readonly subnavLinks: SubnavLink[] = [
     { label: 'Request a ride', route: '/', fragment: 'request-ride' },
     { label: 'See prices', route: '/', fragment: 'request-ride' },
@@ -236,5 +241,18 @@ export class RideHomeComponent {
 
   toggleFaq(index: number): void {
     this.faqs[index].open = !this.faqs[index].open;
+  }
+
+  continueToBooking(): void {
+    const vehicle = (['SUV', 'Sedan', 'Bike', 'Auto'].includes(this.selectedVehicle)
+      ? this.selectedVehicle
+      : 'Sedan') as VehicleCategory;
+    this.bookingService.setDraftRoute({
+      city: this.selectedCity,
+      pickup: this.pickupLocation.trim(),
+      dropoff: this.dropoffLocation.trim(),
+      vehicle
+    });
+    this.router.navigate(['/rider']);
   }
 }
