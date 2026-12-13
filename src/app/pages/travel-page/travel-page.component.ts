@@ -42,7 +42,7 @@ import { SubnavComponent, SubnavLink } from '../../shared/subnav/subnav.componen
                 </svg>
               </div>
               <h3>Airport rides</h3>
-              <p>Convenient pickups and dropoffs with pre-scheduled arrival times and flight buffer support.</p>
+              <p>Convenient Sedan and SUV pickups and dropoffs at major airport terminals.</p>
             </div>
 
             <div class="zg-feature-item">
@@ -65,7 +65,7 @@ import { SubnavComponent, SubnavLink } from '../../shared/subnav/subnav.componen
                 </svg>
               </div>
               <h3>Outstation travel</h3>
-              <p>Comfortable Sedan and XL options for weekend getaways, family visits, and one-way or round trips.</p>
+              <p>Comfortable Sedan and SUV options for weekend getaways, family visits, and one-way or round trips.</p>
             </div>
           </div>
         </div>
@@ -77,7 +77,7 @@ export class TravelPageComponent {
   readonly subnavLinks: SubnavLink[] = [
     { label: 'Airport rides', route: '/travel', fragment: 'options' },
     { label: 'Intercity rides', route: '/travel', fragment: 'options' },
-    { label: 'Reserve a ride', route: '/', fragment: 'reserve' },
+    { label: 'SUV & Sedan', route: '/services/suv' },
     { label: 'Book now', route: '/', fragment: 'request-ride' }
   ];
 }

@@ -24,7 +24,7 @@ import { SubnavComponent, SubnavLink } from '../../shared/subnav/subnav.componen
             <input
               type="search"
               [(ngModel)]="searchQuery"
-              placeholder="Search help topics (e.g. fare, reserve, driver)..."
+              placeholder="Search help topics (e.g. fare, SUV, sedan, bike, auto)..."
               aria-label="Search help topics"
               style="width: 100%; height: 48px; padding: 0 16px; border-radius: 10px; border: 1.5px solid #d4d4d4; background: #f6f6f6; font-size: 15px;"
             />
@@ -55,12 +55,12 @@ export class HelpPageComponent {
   readonly topics = [
     {
       title: 'Riders & Trip Booking',
-      description: 'How to request a ride, select Bike/Auto/Mini/Sedan/XL, and check upfront fare estimates.',
+      description: 'How to request a ride, select SUV, Sedan, Bike, or Auto, and check upfront fare estimates.',
       route: '/'
     },
     {
-      title: 'Reserve & Airport Pickups',
-      description: 'Schedule pickups up to 90 days ahead and view cancellation windows.',
+      title: 'Airport & Intercity Rides',
+      description: 'Comfortable Sedan and SUV pickups for airport terminals and highway trips.',
       route: '/travel'
     },
     {
@@ -79,9 +79,9 @@ export class HelpPageComponent {
       route: '/business'
     },
     {
-      title: 'Account & Sign In',
-      description: 'Create a new ZepGo account or sign in as a test rider or driver.',
-      route: '/login'
+      title: 'Contact & Support',
+      description: 'Reach our support team or submit a question directly.',
+      route: '/contact'
     }
   ];
 

@@ -21,15 +21,10 @@ export class ServicePageComponent implements OnInit {
 
   readonly subnavLinks: SubnavLink[] = [
     { label: 'All services', route: '/services' },
-    { label: 'Bike', route: '/services/bike' },
-    { label: 'Auto', route: '/services/auto' },
-    { label: 'Mini', route: '/services/mini' },
+    { label: 'SUV', route: '/services/suv' },
     { label: 'Sedan', route: '/services/sedan' },
-    { label: 'XL', route: '/services/xl' },
-    { label: 'Reserve', route: '/services/reserve' },
-    { label: 'Intercity', route: '/services/intercity' },
-    { label: 'Airport', route: '/services/airport' },
-    { label: 'Parcel (Planned)', route: '/services/parcel' }
+    { label: 'Bike', route: '/services/bike' },
+    { label: 'Auto', route: '/services/auto' }
   ];
 
   ngOnInit(): void {
@@ -38,7 +33,7 @@ export class ServicePageComponent implements OnInit {
       this.notifyRequested = false;
       if (slug) {
         this.selectedService =
-          this.allServices.find((s) => s.slug === slug.toLowerCase()) || this.allServices[2];
+          this.allServices.find((s) => s.slug === slug.toLowerCase()) || this.allServices[0];
       } else {
         this.selectedService = null;
       }

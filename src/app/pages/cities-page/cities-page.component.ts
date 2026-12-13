@@ -77,21 +77,22 @@ export class CitiesPageComponent {
 
   readonly subnavLinks: SubnavLink[] = [
     { label: 'Request a ride', route: '/' },
-    { label: 'Airport rides', route: '/services/airport' },
-    { label: 'Intercity', route: '/services/intercity' },
+    { label: 'SUV', route: '/services/suv' },
+    { label: 'Sedan', route: '/services/sedan' },
+    { label: 'Bike & Auto', route: '/services/bike' },
     { label: 'Contact us', route: '/contact' }
   ];
 
   readonly cities: ZepGoCity[] = [
-    { name: 'Ahmedabad', state: 'Gujarat', status: 'Active Prototype', services: ['Bike', 'Auto', 'Mini', 'Sedan', 'XL', 'Airport'] },
-    { name: 'Surat', state: 'Gujarat', status: 'Active Prototype', services: ['Bike', 'Auto', 'Mini', 'Sedan', 'Intercity'] },
-    { name: 'Vadodara', state: 'Gujarat', status: 'Active Prototype', services: ['Auto', 'Mini', 'Sedan', 'Intercity'] },
-    { name: 'Rajkot', state: 'Gujarat', status: 'Active Prototype', services: ['Auto', 'Mini', 'Sedan', 'Airport'] },
-    { name: 'Bhavnagar', state: 'Gujarat', status: 'Active Prototype', services: ['Auto', 'Mini', 'Intercity'] },
-    { name: 'Gandhinagar', state: 'Gujarat', status: 'Active Prototype', services: ['Bike', 'Mini', 'Sedan', 'Reserve'] },
-    { name: 'Mumbai', state: 'Maharashtra', status: 'Planned', services: ['Mini', 'Sedan', 'XL', 'Airport'] },
-    { name: 'Pune', state: 'Maharashtra', status: 'Planned', services: ['Bike', 'Auto', 'Mini', 'Intercity'] },
-    { name: 'Delhi NCR', state: 'Delhi / Haryana / UP', status: 'Planned', services: ['Mini', 'Sedan', 'XL', 'Airport'] }
+    { name: 'Ahmedabad', state: 'Gujarat', status: 'Active Prototype', services: ['SUV', 'Sedan', 'Bike', 'Auto'] },
+    { name: 'Surat', state: 'Gujarat', status: 'Active Prototype', services: ['SUV', 'Sedan', 'Bike', 'Auto'] },
+    { name: 'Vadodara', state: 'Gujarat', status: 'Active Prototype', services: ['SUV', 'Sedan', 'Bike', 'Auto'] },
+    { name: 'Rajkot', state: 'Gujarat', status: 'Active Prototype', services: ['SUV', 'Sedan', 'Auto'] },
+    { name: 'Bhavnagar', state: 'Gujarat', status: 'Active Prototype', services: ['Sedan', 'Bike', 'Auto'] },
+    { name: 'Gandhinagar', state: 'Gujarat', status: 'Active Prototype', services: ['SUV', 'Sedan', 'Bike'] },
+    { name: 'Mumbai', state: 'Maharashtra', status: 'Planned', services: ['SUV', 'Sedan', 'Bike', 'Auto'] },
+    { name: 'Pune', state: 'Maharashtra', status: 'Planned', services: ['SUV', 'Sedan', 'Bike', 'Auto'] },
+    { name: 'Delhi NCR', state: 'Delhi / Haryana / UP', status: 'Planned', services: ['SUV', 'Sedan', 'Bike', 'Auto'] }
   ];
 
   get filteredCities(): ZepGoCity[] {

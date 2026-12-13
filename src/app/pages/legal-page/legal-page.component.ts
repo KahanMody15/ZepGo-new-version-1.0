@@ -14,14 +14,14 @@ import { LEGAL_DOCUMENTS, LegalDocKey, LegalDocument } from '../../shared/data/l
     <main class="zg-legal-wrap">
       <div class="zg-container">
         <div class="zg-draft-banner" role="note">
-          <span class="zg-draft-pill">DRAFT FOR LEGAL REVIEW</span>
+          <span class="zg-draft-pill">REVIEW DRAFT</span>
           <p>{{ doc.draftNotice }}</p>
         </div>
 
         <div class="zg-legal-layout">
           <aside class="zg-legal-toc">
             <div class="zg-toc-card">
-              <strong>On this page</strong>
+              <strong>Contents</strong>
               <a *ngFor="let sec of doc.sections" [routerLink]="[]" [fragment]="sec.id">
                 {{ sec.heading }}
               </a>
@@ -45,6 +45,29 @@ import { LEGAL_DOCUMENTS, LegalDocKey, LegalDocument } from '../../shared/data/l
               <ul *ngIf="sec.bullets?.length">
                 <li *ngFor="let b of sec.bullets">{{ b }}</li>
               </ul>
+
+              <div class="zg-legal-table-wrap" *ngIf="sec.table as tbl">
+                <table class="zg-legal-table">
+                  <thead>
+                    <tr>
+                      <th *ngFor="let h of tbl.headers">{{ h }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let row of tbl.rows">
+                      <td *ngFor="let cell of row">{{ cell }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="zg-legal-sub" *ngFor="let sub of sec.subsections">
+                <h3>{{ sub.title }}</h3>
+                <p *ngFor="let p of sub.paragraphs">{{ p }}</p>
+                <ul *ngIf="sub.bullets?.length">
+                  <li *ngFor="let b of sub.bullets">{{ b }}</li>
+                </ul>
+              </div>
             </section>
 
             <div class="zg-legal-footer-box">
@@ -91,7 +114,7 @@ import { LEGAL_DOCUMENTS, LegalDocKey, LegalDocument } from '../../shared/data/l
     }
     .zg-legal-layout {
       display: grid;
-      grid-template-columns: 260px minmax(0, 1fr);
+      grid-template-columns: 270px minmax(0, 1fr);
       gap: 40px;
       align-items: start;
     }
@@ -100,23 +123,25 @@ import { LEGAL_DOCUMENTS, LegalDocKey, LegalDocument } from '../../shared/data/l
       top: 84px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
       padding: 20px;
       border-radius: 12px;
       background: var(--zg-card-bg);
       border: 1px solid var(--zg-border);
+      max-height: calc(100vh - 108px);
+      overflow-y: auto;
     }
     .zg-toc-card strong {
-      font-size: 13px;
+      font-size: 12px;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: var(--zg-text-muted);
       margin-bottom: 2px;
     }
     .zg-toc-card a {
-      font-size: 14px;
+      font-size: 13px;
       color: var(--zg-text-secondary);
-      padding: 4px 0;
+      padding: 3px 0;
     }
     .zg-toc-card a:hover,
     .zg-toc-card a.active {
@@ -130,7 +155,7 @@ import { LEGAL_DOCUMENTS, LegalDocKey, LegalDocument } from '../../shared/data/l
     }
     .zg-legal-meta {
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--zg-green);
       margin-bottom: 8px;
     }
@@ -147,14 +172,24 @@ import { LEGAL_DOCUMENTS, LegalDocKey, LegalDocument } from '../../shared/data/l
       line-height: 1.65;
     }
     .zg-legal-section {
-      padding-top: 22px;
-      margin-top: 22px;
+      padding-top: 24px;
+      margin-top: 24px;
       border-top: 1px solid #eeeeee;
     }
     .zg-legal-section h2 {
-      margin: 0 0 10px;
-      font-size: 20px;
+      margin: 0 0 12px;
+      font-size: 21px;
+      font-weight: 800;
+      color: #01660d;
+    }
+    .zg-legal-sub {
+      margin-top: 16px;
+    }
+    .zg-legal-sub h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
       font-weight: 700;
+      color: #000000;
     }
     .zg-legal-section p,
     .zg-legal-section li {
@@ -167,6 +202,32 @@ import { LEGAL_DOCUMENTS, LegalDocKey, LegalDocument } from '../../shared/data/l
       display: flex;
       flex-direction: column;
       gap: 6px;
+    }
+    .zg-legal-table-wrap {
+      overflow-x: auto;
+      margin: 16px 0;
+      border: 1px solid var(--zg-border);
+      border-radius: 10px;
+    }
+    .zg-legal-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    .zg-legal-table th {
+      text-align: left;
+      padding: 12px 14px;
+      background: var(--zg-green);
+      color: #ffffff;
+      font-weight: 700;
+    }
+    .zg-legal-table td {
+      padding: 10px 14px;
+      border-top: 1px solid #eeeeee;
+      color: var(--zg-text-secondary);
+    }
+    .zg-legal-table tr:nth-child(even) td {
+      background: #f9fafb;
     }
     .zg-legal-footer-box {
       margin-top: 36px;
@@ -191,6 +252,7 @@ import { LEGAL_DOCUMENTS, LegalDocKey, LegalDocument } from '../../shared/data/l
       }
       .zg-toc-card {
         position: static;
+        max-height: none;
       }
     }
   `]

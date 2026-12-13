@@ -10,7 +10,7 @@ interface SuggestionCard {
   description: string;
   badge?: string;
   route: string;
-  icon: 'ride' | 'reserve' | 'auto' | 'intercity' | 'airport' | 'parcel';
+  icon: 'ride' | 'auto';
 }
 
 interface FarePreviewOption {
@@ -37,10 +37,11 @@ interface FaqItem {
 export class RideHomeComponent {
   readonly subnavLinks: SubnavLink[] = [
     { label: 'Request a ride', route: '/', fragment: 'request-ride' },
-    { label: 'Reserve a ride', route: '/services/reserve' },
     { label: 'See prices', route: '/', fragment: 'request-ride' },
-    { label: 'Explore ride options', route: '/services' },
-    { label: 'Airport rides', route: '/services/airport' }
+    { label: 'SUV', route: '/services/suv' },
+    { label: 'Sedan', route: '/services/sedan' },
+    { label: 'Bike', route: '/services/bike' },
+    { label: 'Auto', route: '/services/auto' }
   ];
 
   readonly cities = [
@@ -108,55 +109,36 @@ export class RideHomeComponent {
   showFarePreview = false;
   estimatedDistanceKm = 11.4;
   estimatedDurationMin = 24;
-  selectedVehicle = 'Mini';
-
-  reserveDate = this.getDefaultDate();
-  reserveTime = '09:00';
-  reserveConfirmed = false;
+  selectedVehicle = 'Sedan';
 
   readonly suggestions: SuggestionCard[] = [
     {
-      id: 'ride',
-      title: 'Ride',
-      description: 'Go anywhere with ZepGo. Request an AC Mini, Sedan, or XL and get picked up in minutes.',
-      route: '/services/mini',
+      id: 'suv',
+      title: 'SUV',
+      description: 'Spacious 6-seater AC SUVs built for family trips, groups, and extra airport luggage.',
+      route: '/services/suv',
       icon: 'ride'
     },
     {
-      id: 'reserve',
-      title: 'Reserve',
-      description: 'Reserve your ride up to 90 days in advance so you can relax on the day of your trip.',
-      route: '/services/reserve',
-      icon: 'reserve'
+      id: 'sedan',
+      title: 'Sedan',
+      description: 'Comfortable AC four-wheelers with smooth ride quality and generous boot space.',
+      route: '/services/sedan',
+      icon: 'ride'
     },
     {
-      id: 'auto',
-      title: 'Auto & Bike',
-      description: 'Beat city traffic with quick, affordable Bike and Auto doorstep pickups.',
-      route: '/services/auto',
+      id: 'bike',
+      title: 'Bike',
+      description: 'Quick, budget-friendly two-wheeler pickups to glide past peak city traffic.',
+      route: '/services/bike',
       icon: 'auto'
     },
     {
-      id: 'intercity',
-      title: 'Intercity',
-      description: 'Comfortable point-to-point outstation rides between cities across Gujarat & India.',
-      route: '/services/intercity',
-      icon: 'intercity'
-    },
-    {
-      id: 'airport',
-      title: 'Airport',
-      description: 'Reliable airport pickups and dropoffs with scheduled timing and extra wait grace.',
-      route: '/services/airport',
-      icon: 'airport'
-    },
-    {
-      id: 'parcel',
-      title: 'Parcel',
-      description: 'Same-day local courier and package delivery across your city.',
-      badge: 'Planned',
-      route: '/services/parcel',
-      icon: 'parcel'
+      id: 'auto',
+      title: 'Auto',
+      description: 'Convenient doorstep three-wheeler auto-rickshaws with upfront transparent fares.',
+      route: '/services/auto',
+      icon: 'auto'
     }
   ];
 
@@ -165,22 +147,17 @@ export class RideHomeComponent {
   faqs: FaqItem[] = [
     {
       question: 'How do I request a ride on ZepGo?',
-      answer: 'Enter your pickup and dropoff locations in the Request a ride card above, then click See prices to compare Bike, Auto, Mini, Sedan, and XL options before confirming.',
+      answer: 'Enter your pickup and dropoff locations in the Request a ride card above, then click See prices to compare Bike, Auto, Sedan, and SUV options before confirming.',
       open: true
     },
     {
-      question: 'Can I reserve a ZepGo ride in advance?',
-      answer: 'Yes. Switch the timing selector to Schedule for later or use the Plan for later section to lock in a pickup time up to 90 days ahead with free cancellation up to 60 minutes before pickup.',
-      open: false
-    },
-    {
       question: 'What vehicle categories does ZepGo offer?',
-      answer: 'ZepGo offers Bike, Auto, Mini, Sedan, and XL for everyday city travel, plus Reserve, Intercity, and Airport transfers. Parcel delivery is marked as a planned service.',
+      answer: 'ZepGo offers four core ride categories: SUV (up to 6 seats), Sedan (up to 4 seats), Bike (1 rider with helmet), and Auto (up to 3 seats).',
       open: false
     },
     {
       question: 'How are fare estimates calculated in this prototype?',
-      answer: 'Day 1 displays representative distance and fare estimates in demo mode. Live map routing, database persistence, and driver matching are scheduled across Days 3 to 5 of the sprint.',
+      answer: 'Day 1–2 displays representative distance and fare estimates in demo mode across Bike, Auto, Sedan, and SUV. Live map routing and booking flow are scheduled for Day 3.',
       open: false
     },
     {
@@ -251,15 +228,10 @@ export class RideHomeComponent {
     this.fareOptions = [
       { name: 'Bike', eta: '3 min away', seats: '1 seat', price: Math.round(25 + this.estimatedDistanceKm * 7) },
       { name: 'Auto', eta: '4 min away', seats: '3 seats', price: Math.round(35 + this.estimatedDistanceKm * 11) },
-      { name: 'Mini', eta: '5 min away', seats: '4 seats', price: Math.round(55 + this.estimatedDistanceKm * 14), tag: 'Best value' },
-      { name: 'Sedan', eta: '6 min away', seats: '4 seats', price: Math.round(75 + this.estimatedDistanceKm * 17) },
-      { name: 'XL', eta: '8 min away', seats: '6 seats', price: Math.round(110 + this.estimatedDistanceKm * 22) }
+      { name: 'Sedan', eta: '5 min away', seats: '4 seats', price: Math.round(65 + this.estimatedDistanceKm * 17), tag: 'Popular' },
+      { name: 'SUV', eta: '6 min away', seats: '6 seats', price: Math.round(95 + this.estimatedDistanceKm * 22), tag: 'Group / XL' }
     ];
     this.showFarePreview = true;
-  }
-
-  confirmReservePreview(): void {
-    this.reserveConfirmed = true;
   }
 
   toggleFaq(index: number): void {
