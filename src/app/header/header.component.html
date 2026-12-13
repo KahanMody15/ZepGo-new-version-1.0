@@ -39,13 +39,21 @@
               <strong>About ZepGo</strong>
               <span>Our mission, story, and mobility platform</span>
             </a>
-            <a routerLink="/about" fragment="safety" (click)="closeAll()" class="zg-dropdown-item" role="menuitem">
-              <strong>Safety</strong>
-              <span>Verified drivers, SOS prototypes &amp; trip standards</span>
+            <a routerLink="/services" (click)="closeAll()" class="zg-dropdown-item" role="menuitem">
+              <strong>All Services</strong>
+              <span>Bike, Auto, Mini, Sedan, XL, Reserve &amp; more</span>
             </a>
-            <a routerLink="/about" fragment="cities" (click)="closeAll()" class="zg-dropdown-item" role="menuitem">
+            <a routerLink="/safety" (click)="closeAll()" class="zg-dropdown-item" role="menuitem">
+              <strong>Safety</strong>
+              <span>Verified drivers, PIN checks &amp; safety standards</span>
+            </a>
+            <a routerLink="/cities" (click)="closeAll()" class="zg-dropdown-item" role="menuitem">
               <strong>Cities</strong>
-              <span>Explore active &amp; upcoming cities across India</span>
+              <span>Explore active &amp; planned cities across India</span>
+            </a>
+            <a routerLink="/contact" (click)="closeAll()" class="zg-dropdown-item" role="menuitem">
+              <strong>Contact</strong>
+              <span>Reach support, driver &amp; business teams</span>
             </a>
             <a routerLink="/invest" (click)="closeAll()" class="zg-dropdown-item" role="menuitem">
               <strong>Investor Relations</strong>
@@ -123,10 +131,14 @@
   <div class="zg-mobile-drawer" *ngIf="isMobileMenuOpen">
     <nav class="zg-mobile-nav" aria-label="Mobile navigation">
       <a routerLink="/" (click)="closeAll()" class="zg-mobile-link" [class.active]="isRideActive()">Ride</a>
+      <a routerLink="/services" routerLinkActive="active" (click)="closeAll()" class="zg-mobile-link">Services</a>
       <a routerLink="/drive" routerLinkActive="active" (click)="closeAll()" class="zg-mobile-link">Drive</a>
       <a routerLink="/travel" routerLinkActive="active" (click)="closeAll()" class="zg-mobile-link">Travel</a>
       <a routerLink="/business" routerLinkActive="active" (click)="closeAll()" class="zg-mobile-link">Business</a>
       <a routerLink="/about" routerLinkActive="active" (click)="closeAll()" class="zg-mobile-link">About</a>
+      <a routerLink="/safety" routerLinkActive="active" (click)="closeAll()" class="zg-mobile-link">Safety</a>
+      <a routerLink="/cities" routerLinkActive="active" (click)="closeAll()" class="zg-mobile-link">Cities</a>
+      <a routerLink="/contact" routerLinkActive="active" (click)="closeAll()" class="zg-mobile-link">Contact</a>
       <a routerLink="/help" routerLinkActive="active" (click)="closeAll()" class="zg-mobile-link">Help</a>
       <div class="zg-mobile-divider"></div>
       <div class="zg-mobile-auth-row">

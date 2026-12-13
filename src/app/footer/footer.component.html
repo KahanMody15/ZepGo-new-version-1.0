@@ -9,56 +9,61 @@
       <div class="zg-footer-col">
         <h3>Company</h3>
         <a routerLink="/about">About us</a>
-        <a routerLink="/" fragment="suggestions">Our offerings</a>
+        <a routerLink="/safety">Safety</a>
+        <a routerLink="/cities">Cities</a>
+        <a routerLink="/contact">Contact us</a>
         <a routerLink="/invest">Investor relations</a>
-        <a routerLink="/about" fragment="safety">Safety</a>
-        <a routerLink="/about" fragment="cities">Cities</a>
       </div>
 
       <div class="zg-footer-col">
-        <h3>Products</h3>
-        <a routerLink="/">Ride</a>
-        <a routerLink="/drive">Drive</a>
-        <a routerLink="/travel">Travel</a>
+        <h3>Services</h3>
+        <a routerLink="/services">All ride options</a>
+        <a routerLink="/services/bike">ZepGo Bike</a>
+        <a routerLink="/services/auto">ZepGo Auto</a>
+        <a routerLink="/services/mini">ZepGo Mini</a>
+        <a routerLink="/services/sedan">ZepGo Sedan</a>
+        <a routerLink="/services/xl">ZepGo XL</a>
+      </div>
+
+      <div class="zg-footer-col">
+        <h3>Products &amp; Travel</h3>
+        <a routerLink="/services/reserve">ZepGo Reserve</a>
+        <a routerLink="/services/intercity">Intercity rides</a>
+        <a routerLink="/services/airport">Airport rides</a>
+        <a routerLink="/services/parcel">Parcel (Planned)</a>
+        <a routerLink="/drive">Drive with ZepGo</a>
         <a routerLink="/business">ZepGo for Business</a>
-        <a routerLink="/" fragment="reserve">ZepGo Reserve</a>
       </div>
 
       <div class="zg-footer-col">
-        <h3>Ride options</h3>
-        <a routerLink="/" fragment="suggestions">Bike &amp; Auto</a>
-        <a routerLink="/" fragment="suggestions">Mini &amp; Sedan</a>
-        <a routerLink="/" fragment="suggestions">ZepGo XL</a>
-        <a routerLink="/travel">Airport rides</a>
-        <a routerLink="/travel">Intercity travel</a>
-      </div>
-
-      <div class="zg-footer-col">
-        <h3>Support &amp; Legal</h3>
-        <a routerLink="/help">Help Center</a>
-        <a routerLink="/privacy">Privacy Policy</a>
-        <a routerLink="/term">Terms of Service</a>
+        <h3>Legal (Drafts)</h3>
+        <a routerLink="/privacy">Privacy Policy (Draft)</a>
+        <a routerLink="/term">Terms of Service (Draft)</a>
+        <a routerLink="/cancellation-policy">Cancellation &amp; Refund (Draft)</a>
+        <a routerLink="/community-guidelines">Community Guidelines (Draft)</a>
         <a routerLink="/delete-account">Account deletion</a>
       </div>
     </div>
 
     <div class="zg-footer-middle">
       <div class="zg-footer-socials">
-        <a href="https://x.com" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)" class="zg-social-btn">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
-          </svg>
-        </a>
-        <a href="https://www.linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" class="zg-social-btn">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
-          </svg>
-        </a>
-        <a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="zg-social-btn">
+        <a routerLink="/contact" aria-label="Contact ZepGo" class="zg-social-btn">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
-            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
-            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+            <polyline points="22,6 12,13 2,6"></polyline>
+          </svg>
+        </a>
+        <a routerLink="/help" aria-label="ZepGo Help Center" class="zg-social-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+        </a>
+        <a routerLink="/cities" aria-label="ZepGo Cities" class="zg-social-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+            <circle cx="12" cy="10" r="3"></circle>
           </svg>
         </a>
       </div>
@@ -71,22 +76,23 @@
           </svg>
           English
         </span>
-        <span class="zg-meta-pill">
+        <a routerLink="/cities" class="zg-meta-pill">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
             <circle cx="12" cy="10" r="3"></circle>
           </svg>
           Ahmedabad, IN
-        </span>
+        </a>
       </div>
     </div>
 
     <div class="zg-footer-bottom">
-      <span>&copy; {{ currentYear }} ZepGo Technologies (Prototype). All rights reserved.</span>
+      <span>&copy; {{ currentYear }} ZepGo Technologies (Prototype). Legal pages are drafts pending review.</span>
       <div class="zg-footer-legal">
         <a routerLink="/privacy">Privacy</a>
         <a routerLink="/term">Terms</a>
-        <a routerLink="/help">Accessibility</a>
+        <a routerLink="/cancellation-policy">Refunds</a>
+        <a routerLink="/community-guidelines">Guidelines</a>
       </div>
     </div>
   </div>

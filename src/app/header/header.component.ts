@@ -46,7 +46,7 @@ export class HeaderComponent {
 
   isAboutActive(): boolean {
     const url = this.router.url.split('#')[0].split('?')[0];
-    return url === '/about' || url === '/aboutus' || url === '/invest';
+    return ['/about', '/aboutus', '/safety', '/cities', '/contact', '/invest'].includes(url);
   }
 
   toggleAboutDropdown(event: Event): void {

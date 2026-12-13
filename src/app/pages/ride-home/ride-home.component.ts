@@ -37,10 +37,10 @@ interface FaqItem {
 export class RideHomeComponent {
   readonly subnavLinks: SubnavLink[] = [
     { label: 'Request a ride', route: '/', fragment: 'request-ride' },
-    { label: 'Reserve a ride', route: '/', fragment: 'reserve' },
+    { label: 'Reserve a ride', route: '/services/reserve' },
     { label: 'See prices', route: '/', fragment: 'request-ride' },
-    { label: 'Explore ride options', route: '/', fragment: 'suggestions' },
-    { label: 'Airport rides', route: '/travel' }
+    { label: 'Explore ride options', route: '/services' },
+    { label: 'Airport rides', route: '/services/airport' }
   ];
 
   readonly cities = [
@@ -119,35 +119,35 @@ export class RideHomeComponent {
       id: 'ride',
       title: 'Ride',
       description: 'Go anywhere with ZepGo. Request an AC Mini, Sedan, or XL and get picked up in minutes.',
-      route: '/booking',
+      route: '/services/mini',
       icon: 'ride'
     },
     {
       id: 'reserve',
       title: 'Reserve',
       description: 'Reserve your ride up to 90 days in advance so you can relax on the day of your trip.',
-      route: '/',
+      route: '/services/reserve',
       icon: 'reserve'
     },
     {
       id: 'auto',
       title: 'Auto & Bike',
       description: 'Beat city traffic with quick, affordable Bike and Auto doorstep pickups.',
-      route: '/booking',
+      route: '/services/auto',
       icon: 'auto'
     },
     {
       id: 'intercity',
       title: 'Intercity',
       description: 'Comfortable point-to-point outstation rides between cities across Gujarat & India.',
-      route: '/travel',
+      route: '/services/intercity',
       icon: 'intercity'
     },
     {
       id: 'airport',
       title: 'Airport',
       description: 'Reliable airport pickups and dropoffs with scheduled timing and extra wait grace.',
-      route: '/travel',
+      route: '/services/airport',
       icon: 'airport'
     },
     {
@@ -155,7 +155,7 @@ export class RideHomeComponent {
       title: 'Parcel',
       description: 'Same-day local courier and package delivery across your city.',
       badge: 'Planned',
-      route: '/help',
+      route: '/services/parcel',
       icon: 'parcel'
     }
   ];

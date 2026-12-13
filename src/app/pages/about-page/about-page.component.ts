@@ -68,8 +68,9 @@ import { SubnavComponent, SubnavLink } from '../../shared/subnav/subnav.componen
 export class AboutPageComponent {
   readonly subnavLinks: SubnavLink[] = [
     { label: 'Our story', route: '/about' },
-    { label: 'Safety', route: '/about', fragment: 'safety' },
-    { label: 'Cities', route: '/about', fragment: 'cities' },
+    { label: 'Safety', route: '/safety' },
+    { label: 'Cities', route: '/cities' },
+    { label: 'Contact', route: '/contact' },
     { label: 'Investor relations', route: '/invest' }
   ];
 }

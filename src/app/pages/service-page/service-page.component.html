@@ -1,0 +1,168 @@
+<app-subnav [title]="selectedService ? selectedService.name : 'Services'" [links]="subnavLinks"></app-subnav>
+
+<main class="zg-page-wrap">
+  <!-- Single Service Detail View -->
+  <ng-container *ngIf="selectedService as svc; else allServicesCatalog">
+    <section class="zg-split-hero">
+      <div class="zg-container">
+        <div class="zg-planned-notice" *ngIf="svc.status === 'planned'">
+          <span class="zg-status-badge planned">Planned service</span>
+          <span>
+            {{ svc.name }} is currently marked as <strong>Planned</strong> in this prototype and is not yet open for live dispatch.
+          </span>
+        </div>
+
+        <div class="zg-split-hero-grid">
+          <div>
+            <div class="zg-service-kicker-row">
+              <span class="zg-category-pill">{{ svc.category }}</span>
+              <span class="zg-status-badge" [class.planned]="svc.status === 'planned'">
+                {{ svc.status === 'planned' ? 'Planned (Unlaunched)' : 'Available in Prototype' }}
+              </span>
+            </div>
+
+            <h1 class="zg-split-hero-title">{{ svc.name }}</h1>
+            <p class="zg-service-tagline">{{ svc.tagline }}</p>
+            <p class="zg-split-hero-desc">{{ svc.description }}</p>
+
+            <div class="zg-service-metrics">
+              <div class="zg-metric-box">
+                <span>Capacity</span>
+                <strong>{{ svc.seats }}</strong>
+              </div>
+              <div class="zg-metric-box">
+                <span>Typical ETA</span>
+                <strong>{{ svc.eta }}</strong>
+              </div>
+              <div class="zg-metric-box">
+                <span>Starting fare</span>
+                <strong>{{ svc.minFare }}</strong>
+              </div>
+            </div>
+
+            <div class="zg-service-cta-row">
+              <a *ngIf="svc.status === 'available'" routerLink="/" fragment="request-ride" class="zg-btn zg-btn-primary">
+                Request {{ svc.name }}
+              </a>
+              <button
+                *ngIf="svc.status === 'planned'"
+                type="button"
+                class="zg-btn zg-btn-primary"
+                (click)="notifyRequested = true"
+              >
+                {{ notifyRequested ? 'Launch update saved (Demo)' : 'Notify me at launch' }}
+              </button>
+              <a routerLink="/services" class="zg-btn zg-btn-secondary">Compare all services</a>
+            </div>
+          </div>
+
+          <div class="zg-slanted-frame">
+            <img [src]="svc.image" [alt]="svc.imageAlt" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="zg-features-band">
+      <div class="zg-container">
+        <div class="zg-service-detail-grid">
+          <div class="zg-card">
+            <h2>Key highlights</h2>
+            <ul class="zg-check-list">
+              <li *ngFor="let item of svc.highlights">{{ item }}</li>
+            </ul>
+          </div>
+
+          <div class="zg-card">
+            <h2>Best for</h2>
+            <ul class="zg-check-list">
+              <li *ngFor="let use of svc.useCases">{{ use }}</li>
+            </ul>
+          </div>
+
+          <div class="zg-card zg-fare-summary-card">
+            <h2>Fare guide (Demo)</h2>
+            <div class="zg-fare-row">
+              <span>Base fare</span>
+              <strong>{{ svc.baseFare }}</strong>
+            </div>
+            <div class="zg-fare-row">
+              <span>Distance rate</span>
+              <strong>{{ svc.perKmRate }}</strong>
+            </div>
+            <div class="zg-fare-row">
+              <span>Minimum fare</span>
+              <strong>{{ svc.minFare }}</strong>
+            </div>
+            <p class="zg-fare-disclaimer">
+              Representative demo pricing for Day 2 preview. See exact route estimates on the Ride homepage.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="zg-info-band">
+      <div class="zg-container">
+        <h2 class="zg-info-title">Explore other ride options</h2>
+        <div class="zg-features-grid-3">
+          <a *ngFor="let rel of relatedServices" [routerLink]="['/services', rel.slug]" class="zg-catalog-card">
+            <div class="zg-catalog-top">
+              <strong>{{ rel.name }}</strong>
+              <span class="zg-status-badge" [class.planned]="rel.status === 'planned'">
+                {{ rel.status === 'planned' ? 'Planned' : rel.seats }}
+              </span>
+            </div>
+            <p>{{ rel.tagline }}</p>
+            <span class="zg-link-underline">View {{ rel.name }}</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </ng-container>
+
+  <!-- All Services Directory View (/services) -->
+  <ng-template #allServicesCatalog>
+    <section class="zg-section">
+      <div class="zg-container">
+        <div class="zg-catalog-header">
+          <div>
+            <h1 class="zg-split-hero-title">All ZepGo Ride &amp; Mobility Services</h1>
+            <p class="zg-split-hero-desc">
+              Choose the right ride for your trip — from fast solo Bike pickups to spacious XL SUVs, Intercity transfers, and upcoming planned services.
+            </p>
+          </div>
+
+          <div class="zg-filter-pills" role="tablist">
+            <button type="button" class="zg-filter-pill" [class.active]="activeFilter === 'all'" (click)="activeFilter = 'all'">
+              All (9)
+            </button>
+            <button type="button" class="zg-filter-pill" [class.active]="activeFilter === 'available'" (click)="activeFilter = 'available'">
+              Available
+            </button>
+            <button type="button" class="zg-filter-pill" [class.active]="activeFilter === 'planned'" (click)="activeFilter = 'planned'">
+              Planned
+            </button>
+          </div>
+        </div>
+
+        <div class="zg-catalog-grid">
+          <a *ngFor="let item of filteredServices" [routerLink]="['/services', item.slug]" class="zg-catalog-card">
+            <div class="zg-catalog-top">
+              <span class="zg-category-pill">{{ item.category }}</span>
+              <span class="zg-status-badge" [class.planned]="item.status === 'planned'">
+                {{ item.status === 'planned' ? 'Planned' : 'Available' }}
+              </span>
+            </div>
+            <h3>{{ item.name }}</h3>
+            <p>{{ item.tagline }}</p>
+            <div class="zg-catalog-meta">
+              <span>{{ item.seats }}</span>
+              <span>From {{ item.minFare }}</span>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+  </ng-template>
+</main>
