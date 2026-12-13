@@ -1,0 +1,202 @@
+
+<div class="booking-container">
+  <!-- Header Section -->
+  <div class="booking-header">
+    <h1>Book Your EV Ride</h1>
+    <p class="subtitle">Fast, Simple, and Eco-Friendly</p>
+  </div>
+
+  <!-- Booking Form -->
+  <div class="booking-form-wrapper">
+    <form [formGroup]="bookingForm" (ngSubmit)="onSubmit()" class="booking-form">
+      
+      <!-- Personal Information Section -->
+      <div class="form-section">
+        <h2 class="section-title">Your Information</h2>
+        
+        <div class="form-row">
+          <!-- Full Name -->
+          <div class="form-group">
+            <label for="fullName">Full Name *</label>
+            <input
+              type="text"
+              id="fullName"
+              formControlName="fullName"
+              class="form-input"
+              placeholder="Enter your full name"
+              [class.is-invalid]="submitted && formControls['fullName'].invalid"
+            />
+            <div class="error-message" *ngIf="submitted && formControls['fullName']?.invalid">
+              <span *ngIf="formControls['fullName']?.errors?.['required']">Full name is required</span>
+              <span *ngIf="formControls['fullName']?.errors?.['minlength']">Name must be at least 3 characters</span>
+            </div>
+          </div>
+
+          <!-- Email -->
+          <div class="form-group">
+            <label for="email">Email *</label>
+            <input
+              type="email"
+              id="email"
+              formControlName="email"
+              class="form-input"
+              placeholder="example@email.com"
+              [class.is-invalid]="submitted && formControls['email'].invalid"
+            />
+            <div class="error-message" *ngIf="submitted && formControls['email']?.invalid">
+              <span *ngIf="formControls['email']?.errors?.['required']">Email is required</span>
+              <span *ngIf="formControls['email']?.errors?.['email']">Please enter a valid email</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <!-- Mobile Number -->
+          <div class="form-group">
+            <label for="mobile">Mobile Number *</label>
+            <input
+              type="tel"
+              id="mobile"
+              formControlName="mobile"
+              class="form-input"
+              placeholder="1234567890"
+              [class.is-invalid]="submitted && formControls['mobile'].invalid"
+            />
+            <div class="error-message" *ngIf="submitted && formControls['mobile']?.invalid">
+              <span *ngIf="formControls['mobile']?.errors?.['required']">Mobile number is required</span>
+              <span *ngIf="formControls['mobile']?.errors?.['pattern']">Please enter a valid 10-digit mobile number</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Trip Details Section -->
+      <div class="form-section">
+        <h2 class="section-title">Trip Details</h2>
+        
+        <div class="form-row">
+          <!-- From Location -->
+          <div class="form-group">
+            <label for="fromLocation">From Location *</label>
+            <input
+              type="text"
+              id="fromLocation"
+              formControlName="fromLocation"
+              class="form-input"
+              placeholder="Enter pickup location"
+              [class.is-invalid]="submitted && formControls['fromLocation'].invalid"
+            />
+            <div class="error-message" *ngIf="submitted && formControls['fromLocation']?.invalid">
+              <span>From location is required</span>
+            </div>
+          </div>
+
+          <!-- To Location -->
+          <div class="form-group">
+            <label for="toLocation">To Location *</label>
+            <input
+              type="text"
+              id="toLocation"
+              formControlName="toLocation"
+              class="form-input"
+              placeholder="Enter drop-off location"
+              [class.is-invalid]="submitted && formControls['toLocation'].invalid"
+            />
+            <div class="error-message" *ngIf="submitted && formControls['toLocation']?.invalid">
+              <span>To location is required</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <!-- Date -->
+          <div class="form-group">
+            <label for="date">Date *</label>
+            <input
+              type="date"
+              id="date"
+              formControlName="date"
+              class="form-input"
+              [min]="getTodayDate()"
+              (keydown)="$event.preventDefault()"
+              [class.is-invalid]="submitted && formControls['date'].invalid"
+            />
+            <div class="error-message" *ngIf="submitted && formControls['date']?.invalid">
+              <span>Date is required</span>
+            </div>
+          </div>
+
+          <!-- Time -->
+          <div class="form-group">
+            <label for="time">Time *</label>
+            <input
+              type="time"
+              id="time"
+              formControlName="time"
+              class="form-input"
+              [min]="minTime"
+              [class.is-invalid]="submitted && formControls['time'].invalid"
+            />
+            <div class="error-message" *ngIf="submitted && formControls['time']?.invalid">
+              <span>Time is required</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">          <!-- Number of Passengers -->
+          <div class="form-group">
+            <label for="numberOfPassengers">Number of Passengers *</label>
+            <input
+              type="number"
+              id="numberOfPassengers"
+              formControlName="numberOfPassengers"
+              class="form-input"
+              min="1"
+              max="4"
+              placeholder="Select number of passengers"
+              [class.is-invalid]="submitted && formControls['numberOfPassengers'].invalid"
+            />
+            <div class="error-message" *ngIf="submitted && formControls['numberOfPassengers'].invalid">
+              <span *ngIf="formControls['numberOfPassengers'].errors?.['required']">Number of passengers is required</span>
+              <span *ngIf="formControls['numberOfPassengers'].errors?.['min']">Minimum 1 passenger required</span>
+              <span *ngIf="formControls['numberOfPassengers'].errors?.['max']">Maximum 5 passengers allowed</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">          <!-- Ride Type -->
+          <div class="form-group full-width">
+            <label for="rideType">Ride Type *</label>
+            <div class="ride-type-options">
+              <label class="radio-label">
+                <input
+                  type="radio"
+                  name="rideType"
+                  value="private"
+                  formControlName="rideType"
+                  class="radio-input"
+                />
+                <span class="radio-custom"></span>
+                <span class="radio-text">Private Ride</span>
+              </label>
+              <label class="radio-label">
+                <input
+                  type="radio"
+                  name="rideType"
+                  value="share"
+                  formControlName="rideType"
+                  class="radio-input"
+                />
+                <span class="radio-custom"></span>
+                <span class="radio-text">Shared Ride</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Submit Button -->
+      <button type="submit" class="submit-btn">Book Your Ride</button>
+    </form>
+  </div>
+</div>

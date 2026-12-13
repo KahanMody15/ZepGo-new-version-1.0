@@ -1,0 +1,93 @@
+<app-loader></app-loader>
+<!-- hero section  -->
+
+<section class="driver-hero-section" #heroSection>
+    <div class="hero-content">
+      <p class="tagline">– Drive the Future. Go Electric with ZepGo.</p>
+      <h1 class="hero-title">Join as Driver</h1>
+      <h2 class="hero-subtitle">Join Our Team – Become a <span class="highlight">Professional EV</span> Driver</h2>
+      <p class="hero-description">
+        Are you a skilled driver who wants to be part of a pollution-free future?
+        Join our exclusive team of full-time professional drivers and help redefine
+        inter-city travel with electric, solar-powered cars.
+      </p>
+      <button class="green-3d-btn" (click)="scrollToRegister()">
+        Register
+     </button>
+     
+      
+    </div>
+  
+    <div class="hero-image">
+      <img src="assets/driver2.svg" alt="EV Driver" />
+    </div>
+</section>
+
+<!-- why drive with us/    -->
+
+<section class="how-it-works">
+  <h2 class="section-title">Why Drive with Us?
+  </h2>
+  <div class="steps">
+    <div class="step">
+      <div class="icon-container">
+        <img src="assets/ecofriend2.png" alt="Choose Route" />
+      </div>
+      <h3>Eco-Friendly, <span class="highlight">Electric</span> Vehicles</h3>
+    </div>
+    <div class="step">
+      <div class="icon-container">
+        <img src="assets/fulltime.png" alt="Confirm Seat" />
+      </div>
+      <h3>Fixed <span class="highlight">Schedule</span>, Full-Time Role</h3>
+      <p>We hire only dedicated full-time drivers for
+        maximum reliability and service quality</p>
+    </div>
+    <div class="step">
+      <div class="icon-container">
+        <img src="assets/doorstep.png" alt="EV Arrival" />
+      </div>
+      <h3>Doorstep <span class="highlight">Service</span>, No City Rushing</h3>
+      <p>Enjoy inter-city driving without the traffic chaos
+        of urban, short-trip ZepGo rides.</p>
+    </div>
+    <div class="step">
+      <div class="icon-container">
+        <img src="assets/professtional.png" alt="EV Arrival" />
+      </div>
+      <h3>Professional <span class="highlight">Environment</span></h3>
+      <p>Be part of a well-trained, uniformed, and disciplined team
+        delivering top-notch customer experiences.</p>
+    </div>
+    <!-- <div class="step">
+      <div class="icon-container">
+        <img src="assets/ride.png" alt="Enjoy Ride" />
+      </div>
+      <h3>Supportive Team & Training</h3>
+      <p>: We offer complete training, ongoing support, and
+        growth opportunities as we expand.</p>
+    </div> -->
+  </div>
+ 
+</section>
+
+<!-- Required Documents for Application:  -->
+
+<section class="better-rides-section">
+  <h2 class="better-title">Required Documents for Application</h2>
+
+  <div class="better-list">
+    <div class="better-item" *ngFor="let item of ridePoints; index as i">
+      <div class="icon-wrapper">
+        <div class="circle-icon">{{ item.icon }}</div>
+        <div class="line" *ngIf="i !== ridePoints.length - 1"></div>
+      </div>
+      <div class="text">{{ item.text }}</div>
+    </div>
+  </div>
+</section>
+
+
+<!-- registrationForm  -->
+
+<app-driver-register id="register-form"></app-driver-register>

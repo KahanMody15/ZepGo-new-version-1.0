@@ -1,0 +1,154 @@
+:root {
+  --primary: #27ae60;
+  --dark-text: #1b1b1b;
+  --light-bg: #f4fef8;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+span,
+li {
+  font-family: 'Rubik', sans-serif;
+}
+
+/* ---------- Hero Section ---------- */
+.term-wrapper {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2rem 6%;
+  gap: 2rem;
+  min-height: 100vh;
+  background-color: #f6f6f6;
+}
+
+.term-text {
+  flex: 1;
+  min-width: 300px;
+  max-width: 600px;
+}
+
+.term-image {
+  flex: 1 1 300px;
+  text-align: center;
+}
+
+.term-image img {
+  width: 80%;
+  max-width: 100%;
+  height: auto;
+  object-fit: cover;
+  transform: rotate(-2deg);
+}
+
+/* ---------- Text Styles ---------- */
+.tagline {
+  color: #009214;
+  font-weight: 600;
+  font-size: 1rem;
+  margin-bottom: 1.2rem;
+}
+
+.headline {
+  font-size: 3rem;
+  color: var(--primary);
+  margin-bottom: 0.5rem;
+}
+
+.subheadline {
+  font-size: 1.8rem;
+  color: var(--dark-text);
+  margin-bottom: 1rem;
+}
+
+.highlight {
+  color: #009214;
+  font-weight: 600;
+}
+
+.description {
+  font-size: 1.1rem;
+  color: #555;
+  margin-bottom: 2rem;
+  line-height: 1.6;
+}
+
+/* ---------- Terms Content ---------- */
+.terms-content {
+  padding: 60px 20px;
+  background-color: #ffffff;
+}
+
+.terms-content .container {
+  max-width: 900px;
+  margin: auto;
+}
+
+.terms-content h2 {
+  margin-top: 32px;
+  font-size: 22px;
+  color: #0f7b0f;
+}
+
+.terms-content h3 {
+  margin-top: 20px;
+  font-size: 18px;
+  color: #2f7d32;
+}
+
+.terms-meta {
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 20px;
+}
+
+.terms-content p {
+  font-size: 15px;
+  line-height: 1.7;
+  color: #444;
+  margin-bottom: 12px;
+}
+
+.terms-content ul {
+  padding-left: 20px;
+  margin-bottom: 20px;
+}
+
+.terms-content ul li {
+  font-size: 15px;
+  color: #444;
+  margin-bottom: 8px;
+}
+
+/* ---------- Links ---------- */
+.terms-content a {
+  color: var(--primary);
+  text-decoration: underline;
+  word-break: break-word;
+}
+
+/* ---------- Mobile Responsive ---------- */
+@media (max-width: 768px) {
+  .term-wrapper {
+    padding: 2rem 1.5rem;
+    min-height: auto;
+  }
+
+  .headline {
+    font-size: 2.2rem;
+  }
+
+  .subheadline {
+    font-size: 1.4rem;
+  }
+
+  .terms-content {
+    padding: 40px 15px;
+  }
+}

@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="100%" height="100%">
+  <defs>
+    <radialGradient id="autoShadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0.32"/>
+      <stop offset="65%" stop-color="#000000" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="autoGreen" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#00a316"/>
+      <stop offset="100%" stop-color="#00660e"/>
+    </linearGradient>
+    <linearGradient id="autoYellowRoof" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#facc15"/>
+      <stop offset="60%" stop-color="#eab308"/>
+      <stop offset="100%" stop-color="#ca8a04"/>
+    </linearGradient>
+    <linearGradient id="autoTire" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="windowGlass" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#bae6fd" stop-opacity="0.7"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Ground Drop Shadow -->
+  <ellipse cx="160" cy="182" rx="130" ry="15" fill="url(#autoShadow)"/>
+
+  <!-- REAR WHEEL -->
+  <g id="auto-rear-wheel">
+    <circle cx="85" cy="148" r="32" fill="url(#autoTire)" stroke="#0f172a" stroke-width="3"/>
+    <circle cx="85" cy="148" r="20" fill="#1e293b"/>
+    <circle cx="85" cy="148" r="10" fill="#64748b"/>
+    <circle cx="85" cy="148" r="5" fill="#f8fafc"/>
+  </g>
+
+  <!-- FRONT WHEEL -->
+  <g id="auto-front-wheel">
+    <circle cx="240" cy="150" r="30" fill="url(#autoTire)" stroke="#0f172a" stroke-width="3"/>
+    <circle cx="240" cy="150" r="18" fill="#1e293b"/>
+    <circle cx="240" cy="150" r="9" fill="#64748b"/>
+    <circle cx="240" cy="150" r="4.5" fill="#f8fafc"/>
+  </g>
+
+  <!-- CHASSIS & FLOOR -->
+  <path d="M60 148 L250 148 L240 135 L65 135 Z" fill="#0f172a"/>
+
+  <!-- REAR BODY & CABIN (ZepGo Green) -->
+  <path d="M55 138 L55 95 Q60 85 90 85 L180 85 L175 140 L65 140 Z" fill="url(#autoGreen)"/>
+
+  <!-- CABIN INTERIOR & SEATING -->
+  <path d="M75 92 L145 92 L145 135 L75 135 Z" fill="#022c22" opacity="0.45"/>
+  <!-- Passenger Cushioned Seat -->
+  <rect x="75" y="112" width="45" height="20" rx="4" fill="#334155"/>
+  <rect x="72" y="98" width="12" height="30" rx="3" fill="#1e293b"/>
+
+  <!-- DRIVER COMPARTMENT & WINDSHIELD PILLAR -->
+  <path d="M175 88 L230 92 L250 132 L175 135 Z" fill="url(#autoGreen)"/>
+  <path d="M185 92 L225 94 L220 120 L180 120 Z" fill="none" stroke="#004d0a" stroke-width="3"/>
+
+  <!-- WINDSHIELD (Front Glass) -->
+  <polygon points="215,55 248,110 225,115 195,60" fill="url(#windowGlass)" stroke="#64748b" stroke-width="2"/>
+  <!-- Windshield Reflection Highlight -->
+  <line x1="210" y1="62" x2="238" y2="108" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.65"/>
+
+  <!-- ICONIC AUTO ROOF / CANOPY (Vibrant Yellow Top) -->
+  <path d="M48 90 Q48 50 110 46 L205 48 Q218 50 220 58 L190 62 L95 60 Q65 62 55 90 Z" fill="url(#autoYellowRoof)"/>
+  <!-- Canopy Canvas Lines -->
+  <path d="M50 82 Q120 46 215 54" fill="none" stroke="#eab308" stroke-width="3"/>
+  <path d="M125 48 L125 85" stroke="#ca8a04" stroke-width="2"/>
+  <path d="M170 50 L170 85" stroke="#ca8a04" stroke-width="2"/>
+
+  <!-- REAR BUMPER & MUDGUARD -->
+  <path d="M48 135 L58 135 L58 120 Q50 122 48 135 Z" fill="#334155"/>
+  <rect x="42" y="130" width="10" height="15" rx="3" fill="#0f172a"/>
+
+  <!-- HEADLIGHT (Bright LED) -->
+  <path d="M250 125 L258 128 L256 138 L248 135 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+  <!-- Light Glow Beam -->
+  <polygon points="258,128 300,118 305,150 256,138" fill="#fef08a" opacity="0.35"/>
+
+  <!-- BRAND NAME DISPLAY -->
+  <rect x="105" y="105" width="48" height="15" rx="4" fill="#ffffff" stroke="#bbf7d0" stroke-width="1.5"/>
+  <text x="129" y="116" font-family="'Rubik', sans-serif" font-size="8.5" font-weight="800" fill="#007710" text-anchor="middle">ZEPGO</text>
+
+  <!-- Doorframe Grab Handle (Chrome) -->
+  <path d="M148 95 L148 128" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
+</svg>

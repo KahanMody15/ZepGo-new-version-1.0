@@ -1,0 +1,128 @@
+<nav class="navbar">
+  <a routerLink="/">
+    <div class="navbar-left">
+      <img src="assets/ZepGoLogo.png" alt="ZepGo Logo" class="logo" />
+    </div>
+  </a>
+
+  <button class="hamburger" (click)="toggleMenu()" aria-label="Toggle Menu">
+    <span class="hamburger-icon">&#9776;</span>
+  </button>
+
+  <div class="mobile-menu" *ngIf="isMenuOpen">
+    <ul class="navbar-center">
+      <li>
+        <a
+          routerLink="/getAride"
+          routerLinkActive="active"
+          (click)="closeMenuOnNavigation()"
+          >Get a Ride</a
+        >
+      </li>
+      <li>
+        <a
+          routerLink="/joinAsDriver"
+          routerLinkActive="active"
+          (click)="closeMenuOnNavigation()"
+          >Join as Driver</a
+        >
+      </li>
+      <li>
+        <a
+          routerLink="/fleet"
+          routerLinkActive="active"
+          (click)="closeMenuOnNavigation()"
+          >Fleet</a
+        >
+      </li>
+      <li>
+        <a
+          routerLink="/invest"
+          routerLinkActive="active"
+          (click)="closeMenuOnNavigation()"
+          >Invest</a
+        >
+      </li>
+      <li>
+        <a
+          routerLink="/privacy"
+          routerLinkActive="active"
+          (click)="closeMenuOnNavigation()"
+          >Privacy Policy</a
+        >
+      </li>
+      <li>
+        <a
+          routerLink="/term"
+          routerLinkActive="active"
+          (click)="closeMenuOnNavigation()"
+          >Terms & Service</a
+        >
+      </li>
+    </ul>
+    <div class="navbar-right">
+      <button class="book-ride-btn" routerLink="/booking" (click)="closeMenuOnNavigation()">
+        <span class="btn-icon">⚡</span> Book a Ride
+      </button>
+    </div>
+  </div>
+
+  <div class="desktop-menu">
+    <ul class="navbar-center">
+      <li>
+        <a
+          routerLink="/getAride"
+          routerLinkActive="active"
+          (click)="closeMenuOnNavigation()"
+          >Get a Ride</a
+        >
+      </li>
+      <li>
+        <a
+          routerLink="/joinAsDriver"
+          routerLinkActive="active"
+          (click)="closeMenuOnNavigation()"
+          >Join as Driver</a
+        >
+      </li>
+      <li>
+        <a
+          routerLink="/fleet"
+          routerLinkActive="active"
+          (click)="closeMenuOnNavigation()"
+          >Fleet</a
+        >
+      </li>
+      <li>
+        <a
+          routerLink="/invest"
+          routerLinkActive="active"
+          (click)="closeMenuOnNavigation()"
+          >Invest</a
+        >
+      </li>
+      <li>
+        <a
+          routerLink="/privacy"
+          routerLinkActive="active"
+          (click)="closeMenuOnNavigation()"
+          >Privacy Policy</a
+        >
+      </li>
+      <li>
+        <a
+          routerLink="/term"
+          routerLinkActive="active"
+          (click)="closeMenuOnNavigation()"
+          >Terms & Service</a
+        >
+      </li>
+    </ul>
+
+    <div class="navbar-right">
+      <button class="book-ride-btn" routerLink="/booking" (click)="closeMenuOnNavigation()">
+        <span class="btn-icon">⚡</span> Book a Ride
+      </button>
+    </div>
+  </div>
+</nav>

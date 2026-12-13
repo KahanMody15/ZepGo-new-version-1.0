@@ -1,0 +1,1712 @@
+/* =========================================================
+   ZEPGO HOMEPAGE - 3D MOBILITY DESIGN SYSTEM
+   Benchmarked against Uber, Ola, and Rapido
+   ========================================================= */
+
+* {
+  box-sizing: border-box;
+  font-family: "Rubik", sans-serif;
+}
+
+/* Base Container & Headers */
+.section-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 4%;
+}
+
+.section-header-3d {
+  text-align: center;
+  max-width: 680px;
+  margin: 0 auto 2.2rem;
+}
+
+.pill-badge-3d {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: #007710;
+  background: #e6f6e8;
+  border: 1px solid #bbf7d0;
+  padding: 0.3rem 0.85rem;
+  border-radius: 20px;
+  margin-bottom: 0.5rem;
+}
+
+.title-3d {
+  font-size: 2.25rem;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.2;
+  margin: 0 0 0.5rem;
+  letter-spacing: -0.5px;
+}
+
+.highlight-3d {
+  color: #009214;
+}
+
+.subtitle-3d {
+  font-size: 1rem;
+  color: #64748b;
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* Bulletproof SVGs */
+.icon-svg-sm {
+  width: 15px;
+  height: 15px;
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.icon-svg-btn {
+  width: 18px;
+  height: 18px;
+  display: inline-block;
+  vertical-align: middle;
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+}
+
+.icon-svg-green {
+  width: 18px;
+  height: 18px;
+  color: #009214;
+  flex-shrink: 0;
+}
+
+.icon-svg-gold {
+  width: 18px;
+  height: 18px;
+  color: #ca8a04;
+  flex-shrink: 0;
+}
+
+.icon-svg-green-sm {
+  width: 16px;
+  height: 16px;
+  color: #22c55e;
+  flex-shrink: 0;
+}
+
+.check-icon-svg {
+  width: 16px;
+  height: 16px;
+  color: #009214;
+  flex-shrink: 0;
+}
+
+/* =========================================================
+   1. HERO SECTION (Ride Booking Cockpit + 3D Stage)
+   ========================================================= */
+.hero-section {
+  padding: 3.5rem 4% 2.8rem;
+  background: radial-gradient(circle at 80% 20%, rgba(220, 252, 231, 0.45) 0%, #f8fafc 70%);
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-ambient-glow {
+  position: absolute;
+  top: -100px;
+  right: 10%;
+  width: 450px;
+  height: 450px;
+  background: radial-gradient(circle, rgba(0, 146, 20, 0.12) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.hero-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2.5rem;
+  position: relative;
+  z-index: 2;
+}
+
+/* 3D Elevated Booking Cockpit */
+.hero-cockpit-card {
+  flex: 1.1;
+  max-width: 560px;
+  background: #ffffff;
+  padding: 2rem 2.2rem;
+  border-radius: 24px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.07), 0 1px 3px rgba(0, 0, 0, 0.04);
+  border: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+}
+
+.cockpit-header {
+  margin-bottom: 1.2rem;
+}
+
+.badge-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.75rem;
+}
+
+.platform-badge-3d {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: #007710;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  padding: 0.25rem 0.7rem;
+  border-radius: 20px;
+}
+
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  background: #009214;
+  border-radius: 50%;
+  box-shadow: 0 0 8px #009214;
+  animation: pulseDot 1.8s infinite;
+}
+
+@keyframes pulseDot {
+  0% { transform: scale(0.9); opacity: 1; }
+  50% { transform: scale(1.3); opacity: 0.6; }
+  100% { transform: scale(0.9); opacity: 1; }
+}
+
+.launch-pill-3d {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #b45309;
+  background: #fef3c7;
+  border: 1px solid #fde68a;
+  padding: 0.25rem 0.65rem;
+  border-radius: 20px;
+}
+
+.hero-headline {
+  font-size: 2.35rem;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.15;
+  margin: 0 0 0.5rem;
+  letter-spacing: -0.6px;
+}
+
+.hero-subtitle {
+  font-size: 1.05rem;
+  color: #475569;
+  margin: 0;
+  line-height: 1.4;
+}
+
+/* Category Tabs */
+.category-tabs-3d {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.6rem;
+  background: #f1f5f9;
+  padding: 0.35rem;
+  border-radius: 16px;
+  margin-bottom: 1rem;
+}
+
+.cat-tab-3d {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.6rem 0.65rem;
+  background: transparent;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  text-align: left;
+}
+
+.cat-tab-3d .tab-emoji {
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.cat-tab-3d .tab-meta {
+  display: flex;
+  flex-direction: column;
+}
+
+.cat-tab-3d .tab-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.cat-tab-3d .tab-sub {
+  font-size: 0.7rem;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.cat-tab-3d.active {
+  background: #ffffff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  transform: translateY(-1px);
+}
+
+.cat-tab-3d.active .tab-title {
+  color: #007710;
+}
+
+/* Category Mini Status Bar */
+.category-info-box-3d {
+  background: #f8fafc;
+  border-left: 3px solid #009214;
+  padding: 0.65rem 0.9rem;
+  border-radius: 8px;
+  margin-bottom: 1.1rem;
+  font-size: 0.85rem;
+  color: #334155;
+  display: flex;
+  align-items: center;
+}
+
+.info-item {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.info-pill-tag {
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 0.15rem 0.45rem;
+  background: #dcfce7;
+  color: #007710;
+  border-radius: 4px;
+}
+
+.info-pill-tag.auto-tag {
+  background: #fef9c3;
+  color: #a16207;
+}
+
+.info-pill-tag.cab-tag {
+  background: #e0f2fe;
+  color: #0284c7;
+}
+
+/* Route Search Mock Box */
+.route-box-3d {
+  background: #ffffff;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 14px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1.2rem;
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+}
+
+.route-box-3d:hover {
+  border-color: #009214;
+  box-shadow: 0 6px 18px rgba(0, 146, 20, 0.12);
+  transform: translateY(-2px);
+}
+
+.route-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.route-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.pickup-dot {
+  background: #009214;
+  box-shadow: 0 0 6px #009214;
+}
+
+.drop-dot {
+  background: #0f172a;
+}
+
+.route-text {
+  flex: 1;
+  font-size: 0.9rem;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.locate-chip-3d {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #007710;
+  background: #ecfdf5;
+  padding: 0.25rem 0.55rem;
+  border-radius: 6px;
+}
+
+.search-chip-3d {
+  color: #94a3b8;
+  display: flex;
+  align-items: center;
+}
+
+.route-divider-line {
+  margin: 0.45rem 0 0.45rem 4px;
+  width: 1px;
+  height: 12px;
+  background: #cbd5e1;
+}
+
+/* 3D Actions */
+.cockpit-actions-3d {
+  display: flex;
+  gap: 0.8rem;
+  margin-bottom: 1.2rem;
+}
+
+.btn-3d-green {
+  flex: 1.3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  background: linear-gradient(180deg, #00a817 0%, #007710 100%);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 1.02rem;
+  padding: 0.85rem 1.4rem;
+  border-radius: 14px;
+  text-decoration: none;
+  box-shadow: 0 5px 0 #005c0d, 0 10px 20px rgba(0, 146, 20, 0.28);
+  transition: all 0.15s ease;
+  cursor: pointer;
+}
+
+.btn-3d-green:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 0 #005c0d, 0 14px 25px rgba(0, 146, 20, 0.35);
+}
+
+.btn-3d-green:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #005c0d, 0 4px 10px rgba(0, 146, 20, 0.2);
+}
+
+.btn-3d-secondary {
+  flex: 0.8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #f8fafc;
+  color: #334155;
+  font-weight: 700;
+  font-size: 0.95rem;
+  padding: 0.85rem 1.1rem;
+  border-radius: 14px;
+  text-decoration: none;
+  border: 1.5px solid #cbd5e1;
+  box-shadow: 0 4px 0 #cbd5e1, 0 8px 16px rgba(0, 0, 0, 0.04);
+  transition: all 0.15s ease;
+}
+
+.btn-3d-secondary:hover {
+  background: #ffffff;
+  border-color: #94a3b8;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 #cbd5e1, 0 10px 20px rgba(0, 0, 0, 0.06);
+}
+
+.btn-3d-secondary:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #cbd5e1;
+}
+
+/* Trust Row */
+.cockpit-trust-3d {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 0.9rem;
+  border-top: 1px solid #f1f5f9;
+  font-size: 0.82rem;
+  color: #475569;
+  font-weight: 500;
+}
+
+.trust-item {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* Right: 3D Stage */
+.hero-visual-3d {
+  flex: 1;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.stage-3d {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.status-pill-3d {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(8px);
+  padding: 0.6rem 1rem;
+  border-radius: 14px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  border: 1px solid #e2e8f0;
+  z-index: 3;
+}
+
+.status-pill-3d strong {
+  display: block;
+  font-size: 0.82rem;
+  color: #0f172a;
+}
+
+.status-pill-3d span {
+  font-size: 0.72rem;
+  color: #64748b;
+}
+
+.floating-top {
+  top: -12px;
+  left: 5%;
+}
+
+.live-blink {
+  width: 9px;
+  height: 9px;
+  background: #22c55e;
+  border-radius: 50%;
+  box-shadow: 0 0 10px #22c55e;
+  animation: pulseDot 1.6s infinite;
+}
+
+.vehicle-hero-plate {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+}
+
+.glow-disc {
+  position: absolute;
+  width: 85%;
+  height: 60%;
+  background: radial-gradient(ellipse, rgba(0, 146, 20, 0.22) 0%, transparent 70%);
+  border-radius: 50%;
+  filter: blur(24px);
+  bottom: 0;
+}
+
+.hero-car-3d {
+  width: 100%;
+  max-width: 480px;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.14));
+  position: relative;
+  z-index: 2;
+  transition: transform 0.3s ease;
+}
+
+.hero-car-3d:hover {
+  transform: translateY(-4px) scale(1.02);
+}
+
+.badge-card-3d {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  padding: 0.65rem 1rem;
+  border-radius: 14px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  border: 1px solid #f1f5f9;
+  z-index: 3;
+}
+
+.floating-right {
+  top: 15%;
+  right: -10px;
+}
+
+.floating-left {
+  bottom: 8%;
+  left: -10px;
+}
+
+.badge-icon-box {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.badge-icon-box.green {
+  background: #dcfce7;
+  color: #009214;
+}
+
+.badge-icon-box.gold {
+  background: #fef9c3;
+  color: #ca8a04;
+}
+
+.badge-card-3d strong {
+  display: block;
+  font-size: 0.82rem;
+  color: #0f172a;
+}
+
+.badge-card-3d span {
+  font-size: 0.72rem;
+  color: #64748b;
+}
+
+/* =========================================================
+   2. CREATIVE 3D "COMING SOON" LAUNCHPAD SECTION
+   ========================================================= */
+.launchpad-section-3d {
+  padding: 3.2rem 0;
+  background: #08140a;
+  color: #ffffff;
+  position: relative;
+  overflow: hidden;
+}
+
+.launchpad-container-3d {
+  background: radial-gradient(circle at 75% 30%, #15381a 0%, #08190c 55%, #040d06 100%);
+  border-radius: 28px;
+  border: 1.5px solid rgba(34, 197, 94, 0.35);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  padding: 2.8rem 2.8rem;
+  display: flex;
+  gap: 2.8rem;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.launchpad-ambient-mesh {
+  position: absolute;
+  top: -120px;
+  right: -80px;
+  width: 480px;
+  height: 480px;
+  background: radial-gradient(circle, rgba(0, 230, 118, 0.22) 0%, transparent 65%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.launchpad-content {
+  flex: 1.25;
+  position: relative;
+  z-index: 2;
+}
+
+.launch-tag-3d {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  color: #4ade80;
+  background: rgba(34, 197, 94, 0.15);
+  border: 1px solid rgba(34, 197, 94, 0.4);
+  padding: 0.3rem 0.8rem;
+  border-radius: 20px;
+  margin-bottom: 0.8rem;
+}
+
+.sparkle-anim {
+  animation: spinSlow 4s linear infinite;
+}
+
+@keyframes spinSlow {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.launch-title-3d {
+  font-size: 2.45rem;
+  font-weight: 800;
+  line-height: 1.15;
+  margin: 0 0 0.8rem;
+  color: #ffffff;
+  letter-spacing: -0.6px;
+}
+
+.neon-text-3d {
+  color: #4ade80;
+  text-shadow: 0 0 20px rgba(74, 222, 128, 0.6), 0 0 40px rgba(74, 222, 128, 0.3);
+}
+
+.launch-desc {
+  font-size: 0.98rem;
+  color: #94a3b8;
+  line-height: 1.55;
+  margin: 0 0 1.6rem;
+  max-width: 580px;
+}
+
+/* Roadmap Grid */
+.roadmap-grid-3d {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.6rem;
+}
+
+.roadmap-card-3d {
+  background: rgba(15, 30, 18, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  transition: all 0.25s ease;
+  backdrop-filter: blur(10px);
+}
+
+.roadmap-card-3d.active-phase {
+  background: rgba(20, 60, 26, 0.65);
+  border-color: rgba(74, 222, 128, 0.55);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(74, 222, 128, 0.4);
+}
+
+.roadmap-card-3d:hover {
+  transform: translateY(-3px);
+  border-color: rgba(74, 222, 128, 0.8);
+}
+
+.phase-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.55rem;
+}
+
+.phase-pill {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  padding: 0.22rem 0.55rem;
+  border-radius: 6px;
+}
+
+.live-pill {
+  background: #166534;
+  color: #bbf7d0;
+  border: 1px solid #22c55e;
+}
+
+.coming-pill {
+  background: #334155;
+  color: #cbd5e1;
+}
+
+.phase-check-icon {
+  width: 18px;
+  height: 18px;
+  color: #4ade80;
+}
+
+.phase-clock-icon {
+  width: 16px;
+  height: 16px;
+  color: #94a3b8;
+}
+
+.roadmap-card-3d h4 {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0 0 0.35rem;
+}
+
+.roadmap-card-3d p {
+  font-size: 0.8rem;
+  color: #94a3b8;
+  line-height: 1.45;
+  margin: 0 0 0.75rem;
+  flex: 1;
+}
+
+.phase-footer-action {
+  font-size: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.active-status-text {
+  color: #4ade80;
+  font-weight: 700;
+}
+
+.coming-status-text {
+  color: #94a3b8;
+  font-size: 0.72rem;
+}
+
+.progress-bar-wrap {
+  flex: 1;
+  height: 5px;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  display: block;
+  height: 100%;
+  width: 75%;
+  background: linear-gradient(90deg, #10b981, #34d399);
+  border-radius: 10px;
+}
+
+.phase3-fill {
+  width: 45%;
+  background: linear-gradient(90deg, #f59e0b, #fbbf24);
+}
+
+/* 3D VIP Early-Bird Pass */
+.vip-pass-3d {
+  background: linear-gradient(90deg, #162c19 0%, #1a3820 100%);
+  border: 1.5px solid #22c55e;
+  border-radius: 16px;
+  padding: 1rem 1.4rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.2rem;
+  position: relative;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+}
+
+.pass-notch-l, .pass-notch-r {
+  position: absolute;
+  width: 14px;
+  height: 24px;
+  background: #08140a;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.pass-notch-l {
+  left: -1px;
+  border-radius: 0 14px 14px 0;
+  border: 1.5px solid #22c55e;
+  border-left: none;
+}
+
+.pass-notch-r {
+  right: -1px;
+  border-radius: 14px 0 0 14px;
+  border: 1.5px solid #22c55e;
+  border-right: none;
+}
+
+.pass-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.pass-badge-pill {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #facc15;
+  letter-spacing: 0.8px;
+}
+
+.pass-info-text strong {
+  display: block;
+  font-size: 0.95rem;
+  color: #ffffff;
+}
+
+.pass-info-text span {
+  font-size: 0.8rem;
+  color: #94a3b8;
+}
+
+.pass-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #22c55e;
+  color: #04240a;
+  font-weight: 800;
+  font-size: 0.88rem;
+  padding: 0.7rem 1.2rem;
+  border-radius: 10px;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(34, 197, 94, 0.4);
+  transition: all 0.2s ease;
+}
+
+.pass-action-btn:hover {
+  background: #4ade80;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(34, 197, 94, 0.6);
+}
+
+/* Right 3D Visual Mockup Stage */
+.launchpad-visual-col {
+  flex: 0.85;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+
+.phone-stage-3d {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.hologram-glow {
+  position: absolute;
+  width: 90%;
+  height: 80%;
+  background: radial-gradient(circle, rgba(34, 197, 94, 0.28) 0%, transparent 70%);
+  border-radius: 50%;
+  filter: blur(25px);
+}
+
+.app-mockup-3d {
+  width: 100%;
+  max-width: 330px;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 25px 40px rgba(0, 0, 0, 0.6));
+  position: relative;
+  z-index: 2;
+  transition: transform 0.3s ease;
+}
+
+.app-mockup-3d:hover {
+  transform: scale(1.03) translateY(-4px);
+}
+
+.float-chip-3d {
+  position: absolute;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(10px);
+  padding: 0.45rem 0.8rem;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+  z-index: 3;
+}
+
+.chip-dot {
+  width: 7px;
+  height: 7px;
+  background: #22c55e;
+  border-radius: 50%;
+  box-shadow: 0 0 6px #22c55e;
+}
+
+.chip-top {
+  top: 10%;
+  left: -15px;
+}
+
+.chip-mid {
+  bottom: 25%;
+  right: -15px;
+}
+
+.chip-bottom {
+  bottom: 5%;
+  left: 5%;
+}
+
+/* =========================================================
+   3. RIDE CATEGORIES SECTION (3D Tactile Cards)
+   ========================================================= */
+.categories-section-3d {
+  padding: 3.5rem 0 3rem;
+  background: #fbfdfb;
+}
+
+.cards-grid-3d {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.6rem;
+  margin-bottom: 2.2rem;
+}
+
+.card-3d {
+  background: #ffffff;
+  border-radius: 22px;
+  border: 1.5px solid #e2e8f0;
+  padding: 1.6rem;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.05);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.card-3d:hover {
+  transform: translateY(-6px);
+  border-color: #009214;
+  box-shadow: 0 18px 40px rgba(0, 146, 20, 0.12);
+}
+
+.card-3d.active-card {
+  border-color: #009214;
+  box-shadow: 0 14px 35px rgba(0, 146, 20, 0.12);
+  transform: translateY(-3px);
+}
+
+.card-top-3d {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.ribbon-pill-3d {
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+  letter-spacing: 0.6px;
+}
+
+.ribbon-pill-3d.solo {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.ribbon-pill-3d.auto {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.ribbon-pill-3d.cab {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.seat-badge-3d {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #475569;
+  background: #f1f5f9;
+  padding: 0.25rem 0.6rem;
+  border-radius: 8px;
+}
+
+/* Real Vehicle Graphic Presentation */
+.vehicle-img-wrap {
+  width: 100%;
+  height: 140px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0.5rem 0 1rem;
+  position: relative;
+}
+
+.vehicle-graphic-img {
+  max-width: 90%;
+  max-height: 130px;
+  object-fit: contain;
+  transition: transform 0.25s ease;
+}
+
+.card-3d:hover .vehicle-graphic-img {
+  transform: scale(1.05) translateY(-3px);
+}
+
+.card-content-3d {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.category-name-3d {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0 0 0.4rem;
+}
+
+.category-summary-3d {
+  font-size: 0.88rem;
+  color: #64748b;
+  line-height: 1.5;
+  margin: 0 0 0.85rem;
+}
+
+/* Subcategory row */
+.subcat-row-3d {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.subcat-badge {
+  font-size: 0.75rem;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #166534;
+  padding: 0.22rem 0.55rem;
+  border-radius: 6px;
+}
+
+/* Spec Pills */
+.spec-pills-3d {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1rem;
+}
+
+.spec-pill {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #334155;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  padding: 0.25rem 0.55rem;
+  border-radius: 6px;
+}
+
+/* Feature Bullets */
+.features-list-3d {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1.3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.features-list-3d li {
+  font-size: 0.84rem;
+  color: #334155;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+/* Card Button with 3D effect */
+.card-footer-3d {
+  margin-top: auto;
+}
+
+.btn-3d-card {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  background: linear-gradient(180deg, #00a817 0%, #007710 100%);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.98rem;
+  padding: 0.85rem;
+  border-radius: 12px;
+  text-decoration: none;
+  border: none;
+  box-shadow: 0 4px 0 #005c0d, 0 8px 18px rgba(0, 146, 20, 0.25);
+  transition: all 0.15s ease;
+  cursor: pointer;
+}
+
+.btn-3d-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 #005c0d, 0 12px 24px rgba(0, 146, 20, 0.35);
+  color: #ffffff;
+}
+
+.btn-3d-card:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #005c0d;
+}
+
+/* Callout Strip */
+.callout-strip-3d {
+  background: linear-gradient(90deg, #f0fdf4 0%, #ffffff 100%);
+  border: 1.5px solid #bbf7d0;
+  border-radius: 16px;
+  padding: 1.1rem 1.6rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.2rem;
+  box-shadow: 0 6px 18px rgba(0, 146, 20, 0.05);
+}
+
+.callout-info {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.callout-icon-box {
+  font-size: 1.6rem;
+}
+
+.callout-info strong {
+  display: block;
+  font-size: 0.95rem;
+  color: #0f172a;
+}
+
+.callout-info span {
+  font-size: 0.82rem;
+  color: #64748b;
+}
+
+.callout-btn-3d {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: #009214;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.88rem;
+  padding: 0.65rem 1.2rem;
+  border-radius: 10px;
+  text-decoration: none;
+  box-shadow: 0 3px 0 #005c0d, 0 6px 14px rgba(0, 146, 20, 0.2);
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.callout-btn-3d:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 0 #005c0d, 0 8px 18px rgba(0, 146, 20, 0.3);
+}
+
+/* =========================================================
+   4. HOW ZEPGO WORKS (3-Step Flow)
+   ========================================================= */
+.how-works-section-3d {
+  padding: 3.2rem 0;
+  background: #ffffff;
+}
+
+.steps-row-3d {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.2rem;
+}
+
+.step-card-3d {
+  flex: 1;
+  background: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 20px;
+  padding: 1.8rem 1.4rem;
+  text-align: center;
+  position: relative;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.04);
+  transition: all 0.25s ease;
+}
+
+.step-card-3d:hover {
+  transform: translateY(-4px);
+  border-color: #009214;
+  box-shadow: 0 14px 30px rgba(0, 146, 20, 0.1);
+}
+
+.step-num-3d {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: #009214;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  padding: 0.18rem 0.5rem;
+  border-radius: 6px;
+}
+
+.step-icon-plate {
+  width: 70px;
+  height: 70px;
+  margin: 0.5rem auto 1.1rem;
+  background: #f0fdf4;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed #86efac;
+}
+
+.step-icon-plate img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+
+.step-card-3d h4 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0 0 0.5rem;
+}
+
+.step-card-3d p {
+  font-size: 0.86rem;
+  color: #64748b;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.step-arrow-3d {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.arrow-svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* =========================================================
+   5. WHY CHOOSE ZEPGO (Clean 4-Pillar Grid)
+   ========================================================= */
+.why-choose-section-3d {
+  padding: 3.5rem 0;
+  background: #f8fafc;
+}
+
+.why-layout-3d {
+  display: flex;
+  align-items: center;
+  gap: 3.5rem;
+}
+
+.why-left-col {
+  flex: 1.15;
+}
+
+.why-lead-3d {
+  font-size: 1.02rem;
+  color: #475569;
+  line-height: 1.55;
+  margin: 0 0 1.8rem;
+}
+
+.why-grid-3d {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.2rem;
+}
+
+.why-box-3d {
+  background: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 1.2rem;
+  display: flex;
+  gap: 0.9rem;
+  align-items: flex-start;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.03);
+  transition: all 0.2s ease;
+}
+
+.why-box-3d:hover {
+  border-color: #009214;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(0, 146, 20, 0.08);
+}
+
+.why-icon-3d {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: #ecfdf5;
+  color: #007710;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.why-icon-3d svg {
+  width: 22px;
+  height: 22px;
+}
+
+.why-desc-3d h4 {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0 0 0.3rem;
+}
+
+.why-desc-3d p {
+  font-size: 0.82rem;
+  color: #64748b;
+  line-height: 1.45;
+  margin: 0;
+}
+
+.why-right-col {
+  flex: 0.85;
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+.visual-stack-3d {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  display: flex;
+  justify-content: center;
+}
+
+.back-disc-3d {
+  position: absolute;
+  width: 320px;
+  height: 320px;
+  background: radial-gradient(circle, rgba(0, 146, 20, 0.15) 0%, transparent 70%);
+  border-radius: 50%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.why-fleet-img-3d {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  position: relative;
+  z-index: 2;
+  filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.12));
+}
+
+.floating-stat-3d {
+  position: absolute;
+  background: #ffffff;
+  padding: 0.65rem 1rem;
+  border-radius: 14px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  border: 1px solid #f1f5f9;
+  z-index: 3;
+}
+
+.stat-1 {
+  top: 10%;
+  left: -20px;
+}
+
+.stat-2 {
+  bottom: 12%;
+  right: -10px;
+}
+
+.floating-stat-3d strong {
+  display: block;
+  font-size: 0.82rem;
+  color: #0f172a;
+}
+
+.floating-stat-3d span {
+  font-size: 0.72rem;
+  color: #64748b;
+}
+
+/* =========================================================
+   6. DRIVER PARTNER SECTION (Earn with ZepGo)
+   ========================================================= */
+.driver-section-3d {
+  padding: 3rem 0 3.5rem;
+  background: #ffffff;
+}
+
+.driver-banner-3d {
+  background: linear-gradient(135deg, #091c0e 0%, #030d06 100%);
+  border-radius: 26px;
+  padding: 2.8rem 3rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2.5rem;
+  border: 1.5px solid rgba(34, 197, 94, 0.3);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+  position: relative;
+  overflow: hidden;
+}
+
+.driver-text-3d {
+  flex: 1.2;
+  position: relative;
+  z-index: 2;
+}
+
+.driver-badge-3d {
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  color: #4ade80;
+  background: rgba(34, 197, 94, 0.15);
+  border: 1px solid rgba(34, 197, 94, 0.4);
+  padding: 0.28rem 0.75rem;
+  border-radius: 20px;
+  display: inline-block;
+  margin-bottom: 0.75rem;
+}
+
+.driver-text-3d h2 {
+  font-size: 2.25rem;
+  font-weight: 800;
+  color: #ffffff;
+  margin: 0 0 0.8rem;
+  line-height: 1.2;
+}
+
+.accent-green {
+  color: #4ade80;
+}
+
+.driver-text-3d p {
+  font-size: 0.98rem;
+  color: #94a3b8;
+  line-height: 1.55;
+  margin: 0 0 1.4rem;
+  max-width: 520px;
+}
+
+.driver-perks-3d {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.65rem;
+  margin-bottom: 1.8rem;
+}
+
+.perk-3d {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.86rem;
+  color: #e2e8f0;
+  font-weight: 500;
+}
+
+.btn-3d-driver {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  background: #22c55e;
+  color: #04240a;
+  font-weight: 800;
+  font-size: 1rem;
+  padding: 0.85rem 1.6rem;
+  border-radius: 12px;
+  text-decoration: none;
+  box-shadow: 0 4px 0 #15803d, 0 10px 22px rgba(34, 197, 94, 0.4);
+  transition: all 0.15s ease;
+}
+
+.btn-3d-driver:hover {
+  background: #4ade80;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 #15803d, 0 14px 28px rgba(34, 197, 94, 0.5);
+}
+
+.btn-3d-driver:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #15803d;
+}
+
+.driver-visual-3d {
+  flex: 0.8;
+  display: flex;
+  justify-content: center;
+  position: relative;
+  z-index: 2;
+}
+
+.driver-visual-3d img {
+  max-width: 320px;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.5));
+}
+
+/* =========================================================
+   RESPONSIVENESS (Mobile & Tablet)
+   ========================================================= */
+@media (max-width: 992px) {
+  .hero-container {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .hero-cockpit-card {
+    max-width: 100%;
+  }
+
+  .badge-row {
+    justify-content: center;
+  }
+
+  .launchpad-container-3d {
+    flex-direction: column;
+    padding: 2.2rem 1.8rem;
+  }
+
+  .roadmap-grid-3d {
+    grid-template-columns: 1fr;
+  }
+
+  .cards-grid-3d {
+    grid-template-columns: 1fr;
+    max-width: 480px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .steps-row-3d {
+    flex-direction: column;
+  }
+
+  .step-arrow-3d {
+    transform: rotate(90deg);
+  }
+
+  .why-layout-3d {
+    flex-direction: column;
+  }
+
+  .driver-banner-3d {
+    flex-direction: column;
+    text-align: center;
+    padding: 2.2rem 1.8rem;
+  }
+
+  .driver-perks-3d {
+    justify-content: center;
+  }
+
+  .driver-text-3d p {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .vip-pass-3d {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+@media (max-width: 640px) {
+  .title-3d {
+    font-size: 1.85rem;
+  }
+
+  .hero-headline {
+    font-size: 1.95rem;
+  }
+
+  .launch-title-3d {
+    font-size: 1.95rem;
+  }
+
+  .category-tabs-3d {
+    grid-template-columns: 1fr;
+  }
+
+  .cockpit-actions-3d {
+    flex-direction: column;
+  }
+
+  .cockpit-trust-3d {
+    flex-direction: column;
+    gap: 0.5rem;
+    align-items: flex-start;
+  }
+
+  .why-grid-3d {
+    grid-template-columns: 1fr;
+  }
+
+  .callout-strip-3d {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .floating-top, .floating-right, .floating-left,
+  .stat-1, .stat-2 {
+    display: none;
+  }
+}

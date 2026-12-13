@@ -1,0 +1,78 @@
+<div class="container">
+  <div class="form-wrapper">
+  <div class="registration-card">
+    <h2 class="form-title">Driver Registration</h2>
+    <form class="form-grid" [formGroup]="registrationForm">
+      
+      <mat-form-field appearance="outline">
+        <mat-label>First Name</mat-label>
+        <input matInput formControlName="firstname" />
+        <mat-error *ngIf="registrationForm.get('firstname')?.hasError('required')">
+          First Name is required
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Last Name</mat-label>
+        <input matInput formControlName="lastname" />
+        <mat-error *ngIf="registrationForm.get('lastname')?.hasError('required')">
+          Last Name is required
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Mobile</mat-label>
+        <input matInput formControlName="mobile" type="tel" />
+        <mat-error *ngIf="registrationForm.get('mobile')?.hasError('required')">
+          Mobile number is required
+        </mat-error>
+        <mat-error *ngIf="registrationForm.get('mobile')?.hasError('pattern')">
+          Invalid mobile number (must be 10 digits)
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Email</mat-label>
+        <input matInput formControlName="email" type="email" />
+        <mat-error *ngIf="registrationForm.get('email')?.hasError('required')">
+          Email is required
+        </mat-error>
+        <mat-error *ngIf="registrationForm.get('email')?.hasError('email')">
+          Invalid email format
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>City</mat-label>
+        <input matInput formControlName="city" />
+        <mat-error *ngIf="registrationForm.get('city')?.hasError('required')">
+          City is required
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Pincode</mat-label>
+        <input matInput formControlName="pincode" type="number" />
+        <mat-error *ngIf="registrationForm.get('pincode')?.hasError('required')">
+          Pincode is required
+        </mat-error>
+        <mat-error *ngIf="registrationForm.get('pincode')?.hasError('pattern')">
+          Invalid pincode (must be 6 digits)
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field class="full-width" appearance="outline">
+        <mat-label>Address</mat-label>
+        <textarea matInput formControlName="address"></textarea>
+        <mat-error *ngIf="registrationForm.get('address')?.hasError('required')">
+          Address is required
+        </mat-error>
+      </mat-form-field>
+
+    </form>
+
+    <button class="green-3d-btn" [disabled]="registrationForm.invalid">Register</button>
+  </div>
+</div>
+</div>
+

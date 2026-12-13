@@ -1,0 +1,51 @@
+<section class="testimonial-section">
+  <div class="testimonial-header">
+    <span class="section-tag">Rider Experiences</span>
+    <h2 class="section-title">What Our Riders <span class="highlight">Say</span></h2>
+    <p class="section-subtitle">Real feedback from daily commuters across our network</p>
+  </div>
+
+  <div class="testimonial-wrapper">
+    <button class="slider-arrow prev" (click)="prevSlide()" aria-label="Previous Testimonial">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width: 18px; height: 18px;"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+
+    <div class="testimonial-track">
+      <div
+        class="testimonial-card"
+        *ngFor="let testimonial of testimonials; let i = index"
+        [class.active]="i === currentIndex"
+      >
+        <div class="card-quote-icon">“</div>
+        <p class="quote">{{ testimonial.quote }}</p>
+        
+        <div class="stars">
+          <span *ngFor="let star of [1,2,3,4,5]">★</span>
+        </div>
+
+        <div class="author-info">
+          <img [src]="testimonial.image" [alt]="testimonial.name" class="avatar" />
+          <div class="author-meta">
+            <h3 class="author-name">{{ testimonial.name }}</h3>
+            <p class="author-role">{{ testimonial.role }} • Verified Rider</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="slider-arrow next" (click)="nextSlide()" aria-label="Next Testimonial">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width: 18px; height: 18px;"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+  </div>
+
+  <!-- Pagination Dots -->
+  <div class="slider-dots">
+    <button
+      *ngFor="let t of testimonials; let idx = index"
+      class="dot"
+      [class.active]="idx === currentIndex"
+      (click)="currentIndex = idx"
+      [attr.aria-label]="'Go to testimonial ' + (idx + 1)"
+    ></button>
+  </div>
+</section>

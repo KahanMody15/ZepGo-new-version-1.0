@@ -1,0 +1,113 @@
+:root {
+    --primary: #27ae60;
+    --dark-text: #1b1b1b;
+    --light-bg: #f4fef8;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+span {
+    font-family: 'Rubik', sans-serif;
+}
+
+.tagline {
+    color: #009214;
+    font-weight: 600;
+    font-size: 1rem;
+    margin-bottom: 1.2rem;
+    font-family: 'Rubik', sans-serif;
+}
+
+
+.policy-wrapper {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2rem 6%;
+    gap: 2rem;
+    height: 100vh;
+    background-color: #f6f6f6;
+}
+
+.policy-text {
+    flex: 1;
+    min-width: 300px;
+    max-width: 600px;
+}
+
+.policy-image {
+    flex: 1 1 300px;
+    text-align: center;
+}
+
+.policy-image img {
+    object-fit: cover;
+    width: 80%;
+    max-width: 100%;
+    height: auto;
+    transform: rotate(-2deg);
+}
+
+.tagline {
+    color: #009214;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.headline {
+    font-size: 3rem;
+    color: var(--primary);
+    margin-bottom: 0.5rem;
+}
+
+.description {
+    font-size: 1.1rem;
+    color: #555;
+    margin-bottom: 2rem;
+    line-height: 1.6;
+}
+
+.subheadline {
+    font-size: 1.8rem;
+    color: var(--dark-text);
+    margin-bottom: 1rem;
+}
+
+.highlight {
+    color: #009214;
+    font-weight: 600;
+}
+.policy-content {
+  padding: 60px 20px;
+  background-color: #ffffff;
+}
+
+.policy-content .container {
+  max-width: 900px;
+  margin: auto;
+}
+
+.policy-content h2 {
+  margin-top: 32px;
+  font-size: 22px;
+  color: #0f7b0f;
+}
+
+.policy-dates {
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 20px;
+}
+
+.policy-content h3 {
+  margin-top: 20px;
+  font-size: 18px;
+  color: #2f7d32;
+}
+

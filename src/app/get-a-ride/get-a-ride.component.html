@@ -1,0 +1,51 @@
+<app-loader></app-loader>
+<!-- hero section  -->
+<section class="hero-container" #heroSection>
+  <div class="hero-content">
+    <p class="tagline">– Your Next Ride is Just a Few Taps Away with ZepGo</p>
+    <h1 class="hero-title">Get a Ride</h1>
+    <p class="hero-subtitle">
+      Book Your <span class="highlight">EV Ride</span> in Just a Few Taps
+    </p>
+    <p class="hero-description">
+      Whether you're traveling to a nearby city or planning a quick inter-city
+      journey, our process is fast, simple, and eco-friendly.
+    </p>
+    <button class="green-3d-btn">Download App</button>
+  </div>
+  <div class="hero-image">
+    <img src="assets/getaride2.png" alt="EV Ride" />
+  </div>
+</section>
+
+<!-- how its work  -->
+
+<section class="how-it-works" #howItWorks>
+  <h2 class="section-title">How It Works?</h2>
+  <div class="steps">
+    <div class="step" *ngFor="let step of steps" #stepCards>
+      <div class="icon-container">
+        <img [src]="step.icon" [alt]="step.title" />
+      </div>
+      <h3 [innerHTML]="step.heading"></h3>
+      <p>{{ step.text }}</p>
+    </div>
+  </div>
+  <p class="note">No Ride-hunting. No long waits. No pollution.</p>
+</section>
+
+<!-- why our ride better? -->
+
+<section class="better-rides-section">
+  <h2 class="better-title">Why Our Rides Are Better</h2>
+
+  <div class="better-list">
+    <div class="better-item" *ngFor="let item of ridePoints; index as i">
+      <div class="icon-wrapper">
+        <div class="circle-icon">{{ item.icon }}</div>
+        <div class="line" *ngIf="i !== ridePoints.length - 1"></div>
+      </div>
+      <div class="text">{{ item.text }}</div>
+    </div>
+  </div>
+</section>

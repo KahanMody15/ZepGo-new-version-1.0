@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="100%" height="100%">
+  <defs>
+    <radialGradient id="cabShadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0.32"/>
+      <stop offset="65%" stop-color="#000000" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="cabPaint" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="60%" stop-color="#f1f5f9"/>
+      <stop offset="100%" stop-color="#e2e8f0"/>
+    </linearGradient>
+    <linearGradient id="cabGreenAccent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00b81a"/>
+      <stop offset="100%" stop-color="#007710"/>
+    </linearGradient>
+    <linearGradient id="cabGlass" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.85"/>
+      <stop offset="50%" stop-color="#0284c7" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#0f172a" stop-opacity="0.95"/>
+    </linearGradient>
+    <linearGradient id="wheelTire" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Ground Drop Shadow -->
+  <ellipse cx="160" cy="180" rx="140" ry="14" fill="url(#cabShadow)"/>
+
+  <!-- REAR WHEEL -->
+  <g id="cab-rear-wheel">
+    <circle cx="85" cy="150" r="28" fill="url(#wheelTire)" stroke="#0f172a" stroke-width="3"/>
+    <circle cx="85" cy="150" r="18" fill="#475569"/>
+    <!-- Alloy spokes -->
+    <circle cx="85" cy="150" r="14" fill="none" stroke="#e2e8f0" stroke-width="3" stroke-dasharray="7 5"/>
+    <circle cx="85" cy="150" r="6" fill="#0f172a"/>
+  </g>
+
+  <!-- FRONT WHEEL -->
+  <g id="cab-front-wheel">
+    <circle cx="238" cy="150" r="28" fill="url(#wheelTire)" stroke="#0f172a" stroke-width="3"/>
+    <circle cx="238" cy="150" r="18" fill="#475569"/>
+    <!-- Alloy spokes -->
+    <circle cx="238" cy="150" r="14" fill="none" stroke="#e2e8f0" stroke-width="3" stroke-dasharray="7 5"/>
+    <circle cx="238" cy="150" r="6" fill="#0f172a"/>
+  </g>
+
+  <!-- CAR BODY BOTTOM SILL -->
+  <path d="M45 148 L275 148 L270 138 L50 138 Z" fill="#1e293b"/>
+
+  <!-- SLEEK CAR BODY PROFILE -->
+  <path d="M38 138 
+           Q35 125 45 118 
+           L75 115 
+           L110 75 
+           Q120 68 140 68 
+           L200 68 
+           Q220 70 232 85 
+           L255 115 
+           L280 120 
+           Q288 126 286 138 
+           Z" 
+        fill="url(#cabPaint)" stroke="#cbd5e1" stroke-width="1.5"/>
+
+  <!-- GREEN SPORT STRIPE ACCENT (ZepGo Identity) -->
+  <path d="M46 122 L278 122 L275 128 L44 128 Z" fill="url(#cabGreenAccent)"/>
+
+  <!-- SIDE WINDOWS -->
+  <!-- Rear Quarter Glass -->
+  <polygon points="102,112 115,80 148,80 148,112" fill="url(#cabGlass)" stroke="#334155" stroke-width="2"/>
+  <!-- Front Side Glass -->
+  <polygon points="154,112 154,80 200,80 226,112" fill="url(#cabGlass)" stroke="#334155" stroke-width="2"/>
+  <!-- B-Pillar divider -->
+  <line x1="151" y1="78" x2="151" y2="114" stroke="#0f172a" stroke-width="3"/>
+
+  <!-- GLASS REFLECTION STREAK -->
+  <polygon points="120,82 175,82 165,110 110,110" fill="#ffffff" opacity="0.18"/>
+
+  <!-- DOOR SEAMS & HANDLES -->
+  <path d="M151 114 L151 146" stroke="#94a3b8" stroke-width="1.5"/>
+  <rect x="122" y="117" width="12" height="3" rx="1.5" fill="#64748b"/>
+  <rect x="168" y="117" width="12" height="3" rx="1.5" fill="#64748b"/>
+
+  <!-- HEADLIGHT (Aerodynamic LED) -->
+  <polygon points="268,118 284,122 278,130 262,126" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/>
+  <!-- LED Light Cone -->
+  <polygon points="284,122 315,115 318,142 278,130" fill="#38bdf8" opacity="0.3"/>
+
+  <!-- TAILLIGHT (Red LED Strip) -->
+  <polygon points="38,124 48,122 46,132 36,132" fill="#ef4444"/>
+
+  <!-- ZEPGO ROOF SIGN (Mini sleek illuminated taxi sign) -->
+  <rect x="150" y="58" width="35" height="10" rx="3" fill="#ffffff" stroke="#007710" stroke-width="1.5"/>
+  <text x="167.5" y="65.5" font-family="'Rubik', sans-serif" font-size="6.5" font-weight="800" fill="#007710" text-anchor="middle">ZEPGO</text>
+  <line x1="158" y1="68" x2="158" y2="70" stroke="#475569" stroke-width="2"/>
+  <line x1="177" y1="68" x2="177" y2="70" stroke="#475569" stroke-width="2"/>
+</svg>

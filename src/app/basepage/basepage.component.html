@@ -1,0 +1,705 @@
+<app-loader></app-loader>
+
+<!-- =========================================================
+     1. HERO SECTION (Uber / Ola / Rapido Benchmarked)
+     ========================================================= -->
+<section class="hero-section">
+  <div class="hero-ambient-glow"></div>
+  <div class="section-container hero-container">
+    
+    <!-- Left: 3D Elevated Ride Booking Cockpit -->
+    <div class="hero-cockpit-card">
+      <div class="cockpit-header">
+        <div class="badge-row">
+          <span class="platform-badge-3d">
+            <span class="pulse-dot"></span>
+            ZEPGO MOBILITY
+          </span>
+          <span class="launch-pill-3d">⚡ STARTING PHASE</span>
+        </div>
+        
+        <h1 class="hero-headline">
+          Everyday Rides, <br />
+          <span class="highlight-3d">Made Effortless.</span>
+        </h1>
+        <p class="hero-subtitle">
+          Bike. Auto. Cab. One simple way to get there.
+        </p>
+      </div>
+
+      <!-- Vehicle Category Tabs (Bike / Auto / Cab) -->
+      <div class="category-tabs-3d">
+        <button 
+          type="button" 
+          class="cat-tab-3d" 
+          [class.active]="selectedCategory === 'bike'"
+          (click)="selectCategory('bike')"
+        >
+          <span class="tab-emoji">🛵</span>
+          <div class="tab-meta">
+            <span class="tab-title">Bike</span>
+            <span class="tab-sub">Solo • Quick</span>
+          </div>
+        </button>
+
+        <button 
+          type="button" 
+          class="cat-tab-3d" 
+          [class.active]="selectedCategory === 'auto'"
+          (click)="selectCategory('auto')"
+        >
+          <span class="tab-emoji">🛺</span>
+          <div class="tab-meta">
+            <span class="tab-title">Auto</span>
+            <span class="tab-sub">City Everyday</span>
+          </div>
+        </button>
+
+        <button 
+          type="button" 
+          class="cat-tab-3d" 
+          [class.active]="selectedCategory === 'cab'"
+          (click)="selectCategory('cab')"
+        >
+          <span class="tab-emoji">🚗</span>
+          <div class="tab-meta">
+            <span class="tab-title">Cab</span>
+            <span class="tab-sub">Sedan & SUV</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- Dynamic Category Status Bar -->
+      <div class="category-info-box-3d">
+        <div *ngIf="selectedCategory === 'bike'" class="info-item">
+          <span class="info-pill-tag">BIKE</span>
+          <span><strong>Solo Rush-Hour Special:</strong> Fastest way through city traffic. Lowest per-km rate.</span>
+        </div>
+        <div *ngIf="selectedCategory === 'auto'" class="info-item">
+          <span class="info-pill-tag auto-tag">AUTO</span>
+          <span><strong>Everyday Dependable:</strong> Doorstep pickup, up to 3 seats, zero meter arguments.</span>
+        </div>
+        <div *ngIf="selectedCategory === 'cab'" class="info-item">
+          <span class="info-pill-tag cab-tag">CAB</span>
+          <span><strong>100% AC Comfort:</strong> Sedan (4 Seats) & SUV (6 Seats) for family, airport & trips.</span>
+        </div>
+      </div>
+
+      <!-- Route Search Mock Box (Links to existing /booking) -->
+      <a routerLink="/booking" class="route-box-3d" title="Click to book ride">
+        <div class="route-row">
+          <div class="route-dot pickup-dot"></div>
+          <span class="route-text">Pickup location (Doorstep, Hub, Station)</span>
+          <span class="locate-chip-3d">
+            <svg class="icon-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M22 12h-4M6 12H2M12 6V2M12 22v-4"/></svg>
+            Current
+          </span>
+        </div>
+        <div class="route-divider-line"></div>
+        <div class="route-row">
+          <div class="route-dot drop-dot"></div>
+          <span class="route-text">Where to? (Destination)</span>
+          <span class="search-chip-3d">
+            <svg class="icon-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </span>
+        </div>
+      </a>
+
+      <!-- 3D CTA Buttons -->
+      <div class="cockpit-actions-3d">
+        <a routerLink="/booking" class="btn-3d-green">
+          <span>Find Rides Now</span>
+          <svg class="icon-svg-btn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+        <a routerLink="/fleet" class="btn-3d-secondary">
+          Explore Fleet
+        </a>
+      </div>
+
+      <!-- Value Trust Badges -->
+      <div class="cockpit-trust-3d">
+        <div class="trust-item">
+          <svg class="icon-svg-green" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          <span>Transparent Fares</span>
+        </div>
+        <div class="trust-item">
+          <svg class="icon-svg-green" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+          <span>Safe Drivers</span>
+        </div>
+        <div class="trust-item">
+          <svg class="icon-svg-green" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span>Doorstep Pickup</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: 3D Visual Stage with Authentic Image & Floating Badges -->
+    <div class="hero-visual-3d">
+      <div class="stage-3d">
+        <!-- Floating Live Status Pill -->
+        <div class="status-pill-3d floating-top">
+          <span class="live-blink"></span>
+          <div>
+            <strong>Active City Network</strong>
+            <span>Bikes, Autos & Cabs on road</span>
+          </div>
+        </div>
+
+        <!-- 3D Car Visual Plate -->
+        <div class="vehicle-hero-plate">
+          <div class="glow-disc"></div>
+          <img src="assets/hero.png" alt="ZepGo City Ride" class="hero-car-3d" />
+        </div>
+
+        <!-- Floating 3D Badge 1 -->
+        <div class="badge-card-3d floating-right">
+          <div class="badge-icon-box green">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          </div>
+          <div>
+            <strong>Fast Doorstep Pickup</strong>
+            <span>Quick nearby driver arrival</span>
+          </div>
+        </div>
+
+        <!-- Floating 3D Badge 2 -->
+        <div class="badge-card-3d floating-left">
+          <div class="badge-icon-box gold">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <div>
+            <strong>Trusted by Commuters</strong>
+            <span>Safe, reliable city & hub rides</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- =========================================================
+     2. CREATIVE 3D "COMING SOON" LAUNCHPAD SECTION
+     (Special Launch Phase Showcase: Web Live + Apps Coming Soon)
+     ========================================================= -->
+<section class="launchpad-section-3d">
+  <div class="section-container">
+    <div class="launchpad-container-3d">
+      <div class="launchpad-ambient-mesh"></div>
+
+      <!-- Left Text & Phase Progress -->
+      <div class="launchpad-content">
+        <div class="launch-tag-3d">
+          <span class="sparkle-anim">✨</span> PLATFORM ROLLOUT
+        </div>
+
+        <h2 class="launch-title-3d">
+          Big Things Are <br />
+          <span class="neon-text-3d">COMING SOON.</span>
+        </h2>
+
+        <p class="launch-desc">
+          ZepGo is expanding rapidly. We are building the most dependable multi-vehicle platform for your city. Instant web booking is live today, with next-generation mobile applications rolling out soon!
+        </p>
+
+        <!-- 3D Roadmap Phase Cards -->
+        <div class="roadmap-grid-3d">
+          
+          <!-- Phase 1: Live Now -->
+          <div class="roadmap-card-3d active-phase">
+            <div class="phase-header">
+              <span class="phase-pill live-pill">PHASE 01 • LIVE NOW</span>
+              <span class="phase-check-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
+            </div>
+            <h4>Web Platform Live</h4>
+            <p>Book Bike, Auto, or Cab instantly on any browser without downloading an app.</p>
+            <div class="phase-footer-action">
+              <span class="active-status-text">Ready to Ride</span>
+            </div>
+          </div>
+
+          <!-- Phase 2: Coming Soon -->
+          <div class="roadmap-card-3d coming-phase">
+            <div class="phase-header">
+              <span class="phase-pill coming-pill">PHASE 02 • COMING SOON</span>
+              <span class="phase-clock-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </span>
+            </div>
+            <h4>iOS & Android Apps</h4>
+            <p>Native mobile experience with 1-tap booking, live GPS tracking, and instant driver chat.</p>
+            <div class="phase-footer-action">
+              <span class="progress-bar-wrap"><span class="progress-bar-fill"></span></span>
+              <span class="coming-status-text">Internal Testing</span>
+            </div>
+          </div>
+
+          <!-- Phase 3: Coming Soon -->
+          <div class="roadmap-card-3d coming-phase">
+            <div class="phase-header">
+              <span class="phase-pill coming-pill">PHASE 03 • COMING SOON</span>
+              <span class="phase-clock-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              </span>
+            </div>
+            <h4>Multi-City Expansion</h4>
+            <p>Broadening fleet availability across key commuter corridors and major regional hubs.</p>
+            <div class="phase-footer-action">
+              <span class="progress-bar-wrap"><span class="progress-bar-fill phase3-fill"></span></span>
+              <span class="coming-status-text">Fleet Onboarding</span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- 3D VIP Early-Bird Pass -->
+        <div class="vip-pass-3d">
+          <div class="pass-notch-l"></div>
+          <div class="pass-details">
+            <div class="pass-badge-pill">🎟️ VIP EARLY ACCESS PASS</div>
+            <div class="pass-info-text">
+              <strong>Ride on Web Today & Unlock Launch Privileges</strong>
+              <span>Experience fast booking right now on our web cockpit while mobile apps prepare for launch.</span>
+            </div>
+          </div>
+          <a routerLink="/booking" class="pass-action-btn">
+            <span>Book On Web</span>
+            <svg class="icon-svg-btn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </a>
+          <div class="pass-notch-r"></div>
+        </div>
+
+      </div>
+
+      <!-- Right 3D Visual Stage with Authentic OBJECTS.png Mockup -->
+      <div class="launchpad-visual-col">
+        <div class="phone-stage-3d">
+          <div class="hologram-glow"></div>
+          <img src="assets/OBJECTS.png" alt="ZepGo Mobile App 3D Mockup" class="app-mockup-3d" />
+
+          <!-- Floating 3D Chips -->
+          <div class="float-chip-3d chip-top">
+            <span class="chip-dot"></span>
+            <span>iOS & Android Native</span>
+          </div>
+
+          <div class="float-chip-3d chip-mid">
+            <svg class="icon-svg-sm" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+            <span>Live GPS Navigation</span>
+          </div>
+
+          <div class="float-chip-3d chip-bottom">
+            <svg class="icon-svg-sm" viewBox="0 0 24 24" fill="none" stroke="#eab308" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <span>Exclusive Early Perks</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     3. RIDE CATEGORIES SECTION (3D Tactile Cards with Real Vehicle Images)
+     ========================================================= -->
+<section class="categories-section-3d" id="rides">
+  <div class="section-container">
+    
+    <div class="section-header-3d">
+      <span class="pill-badge-3d">RIDE OPTIONS</span>
+      <h2 class="title-3d">Vehicles for Every <span class="highlight-3d">Need & Budget</span></h2>
+      <p class="subtitle-3d">
+        Transparent pricing, zero haggling, and vehicles suited for every trip size.
+      </p>
+    </div>
+
+    <div class="cards-grid-3d">
+      
+      <!-- 1. ZepGo Bike Card -->
+      <div 
+        class="card-3d" 
+        [class.active-card]="selectedCategory === 'bike'"
+        (click)="selectCategory('bike')"
+      >
+        <div class="card-glass-glow"></div>
+        <div class="card-top-3d">
+          <span class="ribbon-pill-3d solo">SOLO & QUICK</span>
+          <span class="seat-badge-3d">
+            <svg class="icon-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            1 Seat
+          </span>
+        </div>
+
+        <!-- Real Vehicle Graphic -->
+        <div class="vehicle-img-wrap">
+          <img src="assets/zepgo-bike.svg" alt="ZepGo Bike" class="vehicle-graphic-img" />
+        </div>
+
+        <div class="card-content-3d">
+          <h3 class="category-name-3d">ZepGo Bike</h3>
+          <p class="category-summary-3d">
+            Beat the city rush hour effortlessly. The fastest and most economical option for daily office commutes and solo errands.
+          </p>
+
+          <!-- Spec Pills -->
+          <div class="spec-pills-3d">
+            <span class="spec-pill">Ideal for 1 - 10 km</span>
+            <span class="spec-pill">Lowest Per-Km Rate</span>
+          </div>
+
+          <!-- Feature Bullets with Crisp SVG Checkmarks -->
+          <ul class="features-list-3d">
+            <li>
+              <svg class="check-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Zero traffic congestion delays</span>
+            </li>
+            <li>
+              <svg class="check-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Pocket-friendly everyday fares</span>
+            </li>
+            <li>
+              <svg class="check-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Quick doorstep boarding</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="card-footer-3d">
+          <a routerLink="/booking" class="btn-3d-card">
+            <span>Book Bike</span>
+            <svg class="icon-svg-btn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- 2. ZepGo Auto Card -->
+      <div 
+        class="card-3d" 
+        [class.active-card]="selectedCategory === 'auto'"
+        (click)="selectCategory('auto')"
+      >
+        <div class="card-glass-glow gold-glow"></div>
+        
+        <div class="card-top-3d">
+          <span class="ribbon-pill-3d auto">CITY COMMUTE</span>
+          <span class="seat-badge-3d">
+            <svg class="icon-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            Up to 3 Seats
+          </span>
+        </div>
+
+        <!-- Real Vehicle Graphic -->
+        <div class="vehicle-img-wrap">
+          <img src="assets/zepgo-auto.svg" alt="ZepGo Auto" class="vehicle-graphic-img" />
+        </div>
+
+        <div class="card-content-3d">
+          <h3 class="category-name-3d">ZepGo Auto</h3>
+          <p class="category-summary-3d">
+            The dependable everyday city ride. Doorstep convenience without meter arguments or haggling. Ideal for market runs and small groups.
+          </p>
+
+          <div class="spec-pills-3d">
+            <span class="spec-pill">Ideal for 2 - 20 km</span>
+            <span class="spec-pill">Luggage Friendly</span>
+          </div>
+
+          <ul class="features-list-3d">
+            <li>
+              <svg class="check-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Standard transparent fares</span>
+            </li>
+            <li>
+              <svg class="check-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Space for bags & shopping</span>
+            </li>
+            <li>
+              <svg class="check-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Great for family & friends</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="card-footer-3d">
+          <a routerLink="/booking" class="btn-3d-card">
+            <span>Book Auto</span>
+            <svg class="icon-svg-btn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- 3. ZepGo Cab Card -->
+      <div 
+        class="card-3d" 
+        [class.active-card]="selectedCategory === 'cab'"
+        (click)="selectCategory('cab')"
+      >
+        <div class="card-glass-glow blue-glow"></div>
+        <div class="card-top-3d">
+          <span class="ribbon-pill-3d cab">COMFORT & GROUPS</span>
+          <span class="seat-badge-3d">
+            <svg class="icon-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            4 - 6 Seats
+          </span>
+        </div>
+
+        <!-- Real Vehicle Graphic -->
+        <div class="vehicle-img-wrap">
+          <img src="assets/zepgo-cab.svg" alt="ZepGo Cab" class="vehicle-graphic-img" />
+        </div>
+
+        <div class="card-content-3d">
+          <h3 class="category-name-3d">ZepGo Cab</h3>
+          <p class="category-summary-3d">
+            Air-conditioned comfort for family travel, business trips, airport transfers, and intercity journeys.
+          </p>
+
+          <!-- Sedan & SUV Badges -->
+          <div class="subcat-row-3d">
+            <span class="subcat-badge"><strong>Sedan:</strong> 4 Seats</span>
+            <span class="subcat-badge"><strong>SUV:</strong> 6 Seats</span>
+          </div>
+
+          <div class="spec-pills-3d">
+            <span class="spec-pill">City & Intercity</span>
+            <span class="spec-pill">100% AC Comfort</span>
+          </div>
+
+          <ul class="features-list-3d">
+            <li>
+              <svg class="check-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Complete climate control</span>
+            </li>
+            <li>
+              <svg class="check-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Large boot space for luggage</span>
+            </li>
+            <li>
+              <svg class="check-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>City & Outstation options</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="card-footer-3d">
+          <a routerLink="/booking" class="btn-3d-card">
+            <span>Book Cab</span>
+            <svg class="icon-svg-btn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </a>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Quick Callout Banner -->
+    <div class="callout-strip-3d">
+      <div class="callout-info">
+        <span class="callout-icon-box">🚀</span>
+        <div>
+          <strong>Need an urgent ride or looking to schedule ahead?</strong>
+          <span>Instant web bookings are open 24/7 across our active network.</span>
+        </div>
+      </div>
+      <a routerLink="/booking" class="callout-btn-3d">
+        <span>Book Ride Now</span>
+        <svg class="icon-svg-btn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+      </a>
+    </div>
+
+  </div>
+</section>
+
+<!-- =========================================================
+     4. HOW ZEPGO WORKS (3-Step Visual Flow)
+     ========================================================= -->
+<section class="how-works-section-3d">
+  <div class="section-container">
+    
+    <div class="section-header-3d">
+      <span class="pill-badge-3d">HOW IT WORKS</span>
+      <h2 class="title-3d">Ride in <span class="highlight-3d">3 Simple Steps</span></h2>
+      <p class="subtitle-3d">
+        Booking your ride with ZepGo is straightforward and hassle-free.
+      </p>
+    </div>
+
+    <div class="steps-row-3d">
+      
+      <div class="step-card-3d">
+        <div class="step-num-3d">01</div>
+        <div class="step-icon-plate">
+          <img src="assets/route.png" alt="Choose Ride" />
+        </div>
+        <h4>Choose Your Ride</h4>
+        <p>Select between ZepGo Bike, Auto, or Cab based on your group size, luggage, and personal travel preference.</p>
+      </div>
+
+      <div class="step-arrow-3d">
+        <svg class="arrow-svg" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+
+      <div class="step-card-3d">
+        <div class="step-num-3d">02</div>
+        <div class="step-icon-plate">
+          <img src="assets/seat.png" alt="Confirm Booking" />
+        </div>
+        <h4>Confirm Your Booking</h4>
+        <p>Enter your pickup address and destination, review your schedule and contact details, and submit your request.</p>
+      </div>
+
+      <div class="step-arrow-3d">
+        <svg class="arrow-svg" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+
+      <div class="step-card-3d">
+        <div class="step-num-3d">03</div>
+        <div class="step-icon-plate">
+          <img src="assets/ride.png" alt="Enjoy Journey" />
+        </div>
+        <h4>Enjoy Your Journey</h4>
+        <p>Meet your assigned driver at your pickup location, sit back in quiet comfort, and arrive smoothly at your destination.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     5. WHY CHOOSE ZEPGO (Clear Messaging, No Unverified Claims)
+     ========================================================= -->
+<section class="why-choose-section-3d">
+  <div class="section-container">
+    
+    <div class="why-layout-3d">
+      
+      <div class="why-left-col">
+        <span class="pill-badge-3d">WHY CHOOSE US</span>
+        <h2 class="title-3d">Built for Trust & <br /><span class="highlight-3d">Everyday Convenience</span></h2>
+        <p class="why-lead-3d">
+          We combine convenient local booking, competitive fares, and versatile ride options to deliver a pleasant trip every time you travel.
+        </p>
+
+        <div class="why-grid-3d">
+          
+          <div class="why-box-3d">
+            <div class="why-icon-3d">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            </div>
+            <div class="why-desc-3d">
+              <h4>Doorstep Convenience</h4>
+              <p>Book easily from your phone or laptop and meet your ride right at your doorstep.</p>
+            </div>
+          </div>
+
+          <div class="why-box-3d">
+            <div class="why-icon-3d">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+            </div>
+            <div class="why-desc-3d">
+              <h4>Affordable & Transparent</h4>
+              <p>Clear, competitive fares for solo commuters, daily workers, and family groups alike.</p>
+            </div>
+          </div>
+
+          <div class="why-box-3d">
+            <div class="why-icon-3d">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            </div>
+            <div class="why-desc-3d">
+              <h4>Multiple Ride Options</h4>
+              <p>Choose freely between Bike, Auto, Sedan, or SUV to fit the size and style of your trip.</p>
+            </div>
+          </div>
+
+          <div class="why-box-3d">
+            <div class="why-icon-3d">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 14 14"/></svg>
+            </div>
+            <div class="why-desc-3d">
+              <h4>Easy Booking Experience</h4>
+              <p>Simple booking interface designed to get you on your way in just a few taps.</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="why-right-col">
+        <div class="visual-stack-3d">
+          <div class="back-disc-3d"></div>
+          <img src="assets/vision2.png" alt="ZepGo Fleet" class="why-fleet-img-3d" />
+          
+          <div class="floating-stat-3d stat-1">
+            <svg class="icon-svg-green" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <div>
+              <strong>Reliable Drivers</strong>
+              <span>Dedicated partner network</span>
+            </div>
+          </div>
+
+          <div class="floating-stat-3d stat-2">
+            <svg class="icon-svg-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <div>
+              <strong>Clear Fares</strong>
+              <span>No surprise charges</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
+<!-- =========================================================
+     6. DRIVER PARTNER SECTION (Earn With ZepGo)
+     ========================================================= -->
+<section class="driver-section-3d">
+  <div class="section-container">
+    <div class="driver-banner-3d">
+      <div class="driver-text-3d">
+        <span class="driver-badge-3d">DRIVER PARTNER PROGRAM</span>
+        <h2>Do You Want to Earn with <span class="accent-green">ZepGo?</span></h2>
+        <p>
+          Join our growing driver partner network. Drive with your own bike, auto, or cab, enjoy flexible working hours, and maximize your daily income.
+        </p>
+
+        <div class="driver-perks-3d">
+          <div class="perk-3d">
+            <svg class="icon-svg-green-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Low Operating Cost</span>
+          </div>
+          <div class="perk-3d">
+            <svg class="icon-svg-green-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Regular Payouts</span>
+          </div>
+          <div class="perk-3d">
+            <svg class="icon-svg-green-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Flexible Hours</span>
+          </div>
+          <div class="perk-3d">
+            <svg class="icon-svg-green-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>High Daily Demand</span>
+          </div>
+        </div>
+
+        <a routerLink="/joinAsDriver" class="btn-3d-driver">
+          <span>Register as Driver</span>
+          <svg class="icon-svg-btn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+      </div>
+
+      <div class="driver-visual-3d">
+        <img src="assets/animation.png" alt="ZepGo Driver Partner Vehicle" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     7. TESTIMONIALS SLIDER
+     ========================================================= -->
+<app-testimonial-slider></app-testimonial-slider>

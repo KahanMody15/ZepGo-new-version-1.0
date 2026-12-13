@@ -1,0 +1,96 @@
+.delete-account {
+  padding: 0px 20px;
+  background-color: #ffffff;
+}
+
+.delete-account .container {
+  max-width: 800px;
+  margin: auto;
+  padding: 0 20px;
+}
+
+.delete-account h1 {
+  font-size: 32px;
+  margin-bottom: 20px;
+}
+
+.delete-account h2 {
+  margin-top: 30px;
+  font-size: 22px;
+  color: #0f7b0f;
+}
+
+.delete-account p,
+.delete-account li {
+  font-size: 16px;
+  line-height: 1.8;
+  color: #444;
+}
+
+.intro {
+  font-size: 17px;
+  margin-bottom: 25px;
+}
+.page-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0px 30px;
+  gap: 40px;
+}
+
+.hero-text {
+  max-width: 550px;
+}
+
+.tagline {
+  font-size: 14px;
+  color: #2f7d32;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.headline {
+  font-size: 40px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.subheadline {
+  font-size: 26px;
+  font-weight: 500;
+  margin-bottom: 20px;
+}
+
+.highlight {
+  color: #2f7d32;
+}
+
+.description {
+  font-size: 16px;
+  line-height: 1.8;
+  color: #555;
+}
+
+.hero-image img {
+  max-width: 420px;
+  width: 100%;
+  margin-right: 50px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .page-hero {
+    flex-direction: column;
+    text-align: center;
+    padding: 50px 20px;
+  }
+
+  .hero-text {
+    max-width: 100%;
+  }
+
+  .hero-image img {
+    max-width: 50px;
+  }
+}
