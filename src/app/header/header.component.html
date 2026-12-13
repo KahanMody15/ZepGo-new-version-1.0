@@ -1,128 +1,138 @@
-<nav class="navbar">
-  <a routerLink="/">
-    <div class="navbar-left">
-      <img src="assets/ZepGoLogo.png" alt="ZepGo Logo" class="logo" />
+<header class="zg-header">
+  <div class="zg-header-inner">
+    <div class="zg-header-left">
+      <a routerLink="/" (click)="closeAll()" class="zg-brand" aria-label="ZepGo Home">
+        ZepGo
+      </a>
+
+      <nav class="zg-nav-desktop" aria-label="Primary navigation">
+        <a routerLink="/" (click)="closeAll()" class="zg-nav-pill" [class.active]="isRideActive()">
+          Ride
+        </a>
+        <a routerLink="/drive" routerLinkActive="active" (click)="closeAll()" class="zg-nav-pill">
+          Drive
+        </a>
+        <a routerLink="/travel" routerLinkActive="active" (click)="closeAll()" class="zg-nav-pill">
+          Travel
+        </a>
+        <a routerLink="/business" routerLinkActive="active" (click)="closeAll()" class="zg-nav-pill">
+          Business
+        </a>
+
+        <div class="zg-nav-dropdown">
+          <button
+            type="button"
+            class="zg-nav-pill zg-nav-trigger"
+            [class.active]="isAboutActive() || isAboutOpen"
+            (click)="toggleAboutDropdown($event)"
+            aria-haspopup="true"
+            [attr.aria-expanded]="isAboutOpen"
+          >
+            <span>About</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 9l6 6 6-6"></path>
+            </svg>
+          </button>
+
+          <div class="zg-dropdown-menu" *ngIf="isAboutOpen" role="menu">
+            <a routerLink="/about" (click)="closeAll()" class="zg-dropdown-item" role="menuitem">
+              <strong>About ZepGo</strong>
+              <span>Our mission, story, and mobility platform</span>
+            </a>
+            <a routerLink="/about" fragment="safety" (click)="closeAll()" class="zg-dropdown-item" role="menuitem">
+              <strong>Safety</strong>
+              <span>Verified drivers, SOS prototypes &amp; trip standards</span>
+            </a>
+            <a routerLink="/about" fragment="cities" (click)="closeAll()" class="zg-dropdown-item" role="menuitem">
+              <strong>Cities</strong>
+              <span>Explore active &amp; upcoming cities across India</span>
+            </a>
+            <a routerLink="/invest" (click)="closeAll()" class="zg-dropdown-item" role="menuitem">
+              <strong>Investor Relations</strong>
+              <span>Platform roadmap and growth outlook</span>
+            </a>
+          </div>
+        </div>
+      </nav>
     </div>
-  </a>
 
-  <button class="hamburger" (click)="toggleMenu()" aria-label="Toggle Menu">
-    <span class="hamburger-icon">&#9776;</span>
-  </button>
+    <div class="zg-header-right">
+      <div class="zg-nav-dropdown zg-desktop-only">
+        <button
+          type="button"
+          class="zg-nav-pill zg-nav-trigger"
+          (click)="toggleLangDropdown($event)"
+          aria-haspopup="true"
+          [attr.aria-expanded]="isLangOpen"
+          aria-label="Select language"
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M2 12h20"></path>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+          </svg>
+          <span>{{ selectedLang }}</span>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 9l6 6 6-6"></path>
+          </svg>
+        </button>
 
-  <div class="mobile-menu" *ngIf="isMenuOpen">
-    <ul class="navbar-center">
-      <li>
-        <a
-          routerLink="/getAride"
-          routerLinkActive="active"
-          (click)="closeMenuOnNavigation()"
-          >Get a Ride</a
-        >
-      </li>
-      <li>
-        <a
-          routerLink="/joinAsDriver"
-          routerLinkActive="active"
-          (click)="closeMenuOnNavigation()"
-          >Join as Driver</a
-        >
-      </li>
-      <li>
-        <a
-          routerLink="/fleet"
-          routerLinkActive="active"
-          (click)="closeMenuOnNavigation()"
-          >Fleet</a
-        >
-      </li>
-      <li>
-        <a
-          routerLink="/invest"
-          routerLinkActive="active"
-          (click)="closeMenuOnNavigation()"
-          >Invest</a
-        >
-      </li>
-      <li>
-        <a
-          routerLink="/privacy"
-          routerLinkActive="active"
-          (click)="closeMenuOnNavigation()"
-          >Privacy Policy</a
-        >
-      </li>
-      <li>
-        <a
-          routerLink="/term"
-          routerLinkActive="active"
-          (click)="closeMenuOnNavigation()"
-          >Terms & Service</a
-        >
-      </li>
-    </ul>
-    <div class="navbar-right">
-      <button class="book-ride-btn" routerLink="/booking" (click)="closeMenuOnNavigation()">
-        <span class="btn-icon">⚡</span> Book a Ride
+        <div class="zg-dropdown-menu zg-dropdown-menu-sm" *ngIf="isLangOpen" role="menu">
+          <button
+            type="button"
+            *ngFor="let lang of languages"
+            class="zg-dropdown-item zg-lang-item"
+            [class.selected]="lang.code === selectedLang"
+            (click)="selectLanguage(lang.code)"
+            role="menuitem"
+          >
+            <span>{{ lang.label }}</span>
+            <span class="zg-lang-code">{{ lang.code }}</span>
+          </button>
+        </div>
+      </div>
+
+      <a routerLink="/help" routerLinkActive="active" (click)="closeAll()" class="zg-nav-pill zg-desktop-only">
+        Help
+      </a>
+      <a routerLink="/login" routerLinkActive="active" (click)="closeAll()" class="zg-nav-pill zg-desktop-only">
+        Log in
+      </a>
+      <a routerLink="/signup" (click)="closeAll()" class="zg-signup-pill">
+        Sign up
+      </a>
+
+      <button
+        type="button"
+        class="zg-mobile-toggle"
+        (click)="toggleMobileMenu()"
+        [attr.aria-expanded]="isMobileMenuOpen"
+        aria-label="Toggle navigation menu"
+      >
+        <svg *ngIf="!isMobileMenuOpen" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <path d="M4 7h16M4 12h16M4 17h16"></path>
+        </svg>
+        <svg *ngIf="isMobileMenuOpen" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <path d="M6 6l12 12M18 6l-12 12"></path>
+        </svg>
       </button>
     </div>
   </div>
 
-  <div class="desktop-menu">
-    <ul class="navbar-center">
-      <li>
-        <a
-          routerLink="/getAride"
-          routerLinkActive="active"
-          (click)="closeMenuOnNavigation()"
-          >Get a Ride</a
-        >
-      </li>
-      <li>
-        <a
-          routerLink="/joinAsDriver"
-          routerLinkActive="active"
-          (click)="closeMenuOnNavigation()"
-          >Join as Driver</a
-        >
-      </li>
-      <li>
-        <a
-          routerLink="/fleet"
-          routerLinkActive="active"
-          (click)="closeMenuOnNavigation()"
-          >Fleet</a
-        >
-      </li>
-      <li>
-        <a
-          routerLink="/invest"
-          routerLinkActive="active"
-          (click)="closeMenuOnNavigation()"
-          >Invest</a
-        >
-      </li>
-      <li>
-        <a
-          routerLink="/privacy"
-          routerLinkActive="active"
-          (click)="closeMenuOnNavigation()"
-          >Privacy Policy</a
-        >
-      </li>
-      <li>
-        <a
-          routerLink="/term"
-          routerLinkActive="active"
-          (click)="closeMenuOnNavigation()"
-          >Terms & Service</a
-        >
-      </li>
-    </ul>
-
-    <div class="navbar-right">
-      <button class="book-ride-btn" routerLink="/booking" (click)="closeMenuOnNavigation()">
-        <span class="btn-icon">⚡</span> Book a Ride
-      </button>
-    </div>
+  <!-- Mobile Navigation Drawer -->
+  <div class="zg-mobile-drawer" *ngIf="isMobileMenuOpen">
+    <nav class="zg-mobile-nav" aria-label="Mobile navigation">
+      <a routerLink="/" (click)="closeAll()" class="zg-mobile-link" [class.active]="isRideActive()">Ride</a>
+      <a routerLink="/drive" routerLinkActive="active" (click)="closeAll()" class="zg-mobile-link">Drive</a>
+      <a routerLink="/travel" routerLinkActive="active" (click)="closeAll()" class="zg-mobile-link">Travel</a>
+      <a routerLink="/business" routerLinkActive="active" (click)="closeAll()" class="zg-mobile-link">Business</a>
+      <a routerLink="/about" routerLinkActive="active" (click)="closeAll()" class="zg-mobile-link">About</a>
+      <a routerLink="/help" routerLinkActive="active" (click)="closeAll()" class="zg-mobile-link">Help</a>
+      <div class="zg-mobile-divider"></div>
+      <div class="zg-mobile-auth-row">
+        <a routerLink="/login" (click)="closeAll()" class="zg-btn zg-btn-outline zg-mobile-btn">Log in</a>
+        <a routerLink="/signup" (click)="closeAll()" class="zg-btn zg-btn-primary zg-mobile-btn">Sign up</a>
+      </div>
+    </nav>
   </div>
-</nav>
+</header>

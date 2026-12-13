@@ -1,68 +1,80 @@
-import { Component, OnInit } from '@angular/core';
-import { RouterModule, Router } from '@angular/router';
+import { Component, HostListener, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import gsap from 'gsap';
+import { Router, RouterModule } from '@angular/router';
 
 @Component({
   selector: 'app-header',
-  imports: [
-    RouterModule,
-    CommonModule
-  ],
+  standalone: true,
+  imports: [CommonModule, RouterModule],
   templateUrl: './header.component.html',
   styleUrls: ['./header.component.css']
 })
-export class HeaderComponent implements OnInit {
-  isMenuOpen = false;
-   isDropdownOpen = false;
-  isDesktop = false;
+export class HeaderComponent {
+  private readonly router = inject(Router);
 
-  constructor(private router: Router) {}
+  isAboutOpen = false;
+  isLangOpen = false;
+  isMobileMenuOpen = false;
+  selectedLang = 'EN';
 
-  ngOnInit(): void {
-    // GSAP Animation for Navbar Elements on Load
-    gsap.fromTo(".logo", { opacity: 0, x: -50 }, { opacity: 1, x: 0, duration: 1 });
-    gsap.fromTo(".brand-name", { opacity: 0, x: -50 }, { opacity: 1, x: 0, duration: 1, delay: 0.3 });
-    gsap.fromTo(".navbar-center li a", { opacity: 0, y: -20 }, { opacity: 1, y: 0, duration: 1, stagger: 0.2, delay: 0.5 });
-    gsap.fromTo(".green-3d-btn", { opacity: 0 }, { opacity: 1, duration: 1, delay: 1 });
+  readonly languages = [
+    { code: 'EN', label: 'English' },
+    { code: 'HI', label: 'हिन्दी (Hindi)' },
+    { code: 'GU', label: 'ગુજરાતી (Gujarati)' }
+  ];
 
-      this.checkScreenSize();
-    window.addEventListener('resize', this.checkScreenSize.bind(this));
-  }
-
-   checkScreenSize() {
-    this.isDesktop = window.innerWidth > 890;
-    if (this.isDesktop) {
-      this.isDropdownOpen = false; // reset on resize to desktop
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    const target = event.target as HTMLElement;
+    if (!target.closest('.zg-nav-dropdown')) {
+      this.isAboutOpen = false;
+      this.isLangOpen = false;
     }
   }
 
-   toggleDropdown(event: Event): void {
-    if (!this.isDesktop) {
-      event.preventDefault(); // prevent scroll to top
-      this.isDropdownOpen = !this.isDropdownOpen;
+  @HostListener('window:resize')
+  onWindowResize(): void {
+    if (window.innerWidth >= 960 && this.isMobileMenuOpen) {
+      this.isMobileMenuOpen = false;
     }
   }
 
-  toggleMenu() {
-    this.isMenuOpen = !this.isMenuOpen;
-
-    if (this.isMenuOpen) {
-      // Slide-in animation for mobile menu
-      gsap.fromTo(".mobile-menu", { opacity: 0, y: -20 }, { opacity: 1, y: 0, duration: 0.5 });
-    } else {
-      // Slide-out animation for mobile menu
-      gsap.to(".mobile-menu", { opacity: 0, y: -20, duration: 0.3 });
-    }
+  isRideActive(): boolean {
+    const url = this.router.url.split('#')[0].split('?')[0];
+    return url === '/' || url === '/ride';
   }
 
-  closeMenuOnNavigation() {
-    if (this.isMenuOpen) {
-      this.isMenuOpen = false;
-       this.isDropdownOpen = false;
-      gsap.to(".mobile-menu", { opacity: 0, y: -20, duration: 0.3 });
-    }
+  isAboutActive(): boolean {
+    const url = this.router.url.split('#')[0].split('?')[0];
+    return url === '/about' || url === '/aboutus' || url === '/invest';
   }
 
-  
+  toggleAboutDropdown(event: Event): void {
+    event.stopPropagation();
+    this.isAboutOpen = !this.isAboutOpen;
+    this.isLangOpen = false;
+  }
+
+  toggleLangDropdown(event: Event): void {
+    event.stopPropagation();
+    this.isLangOpen = !this.isLangOpen;
+    this.isAboutOpen = false;
+  }
+
+  selectLanguage(code: string): void {
+    this.selectedLang = code;
+    this.isLangOpen = false;
+  }
+
+  toggleMobileMenu(): void {
+    this.isMobileMenuOpen = !this.isMobileMenuOpen;
+    this.isAboutOpen = false;
+    this.isLangOpen = false;
+  }
+
+  closeAll(): void {
+    this.isAboutOpen = false;
+    this.isLangOpen = false;
+    this.isMobileMenuOpen = false;
+  }
 }

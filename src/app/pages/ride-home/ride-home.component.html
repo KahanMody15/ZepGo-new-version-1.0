@@ -1,0 +1,448 @@
+<app-subnav title="Ride" [links]="subnavLinks"></app-subnav>
+
+<main class="zg-ride-page">
+  <!-- 1. Hero Section: Request a ride -->
+  <section id="request-ride" class="zg-hero-section">
+    <div class="zg-container">
+      <div class="zg-hero-grid">
+        <!-- Left Column: Pickup / Destination Form -->
+        <div class="zg-hero-form-col">
+          <div class="zg-city-row">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/>
+            </svg>
+            <span class="zg-city-name">{{ selectedCity }}</span>
+            <button type="button" class="zg-city-change-btn" (click)="showCityPicker = !showCityPicker">
+              Change city
+            </button>
+          </div>
+
+          <div class="zg-city-picker" *ngIf="showCityPicker">
+            <button
+              type="button"
+              *ngFor="let city of cities"
+              class="zg-city-chip"
+              [class.active]="city === selectedCity"
+              (click)="selectCity(city)"
+            >
+              {{ city }}
+            </button>
+          </div>
+
+          <h1 class="zg-hero-title">Request a ride</h1>
+
+          <div class="zg-timing-row">
+            <button type="button" class="zg-timing-pill" (click)="togglePickupMode()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 10.41l3.29 3.3-1.42 1.41L11 13.24V6h2z"/>
+              </svg>
+              <span>{{ pickupMode === 'now' ? 'Pickup now' : 'Schedule for later' }}</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 9l6 6 6-6"></path>
+              </svg>
+            </button>
+          </div>
+
+          <div class="zg-schedule-inline" *ngIf="pickupMode === 'later'">
+            <label class="zg-inline-field">
+              <span>Date</span>
+              <input type="date" [(ngModel)]="scheduledDate" />
+            </label>
+            <label class="zg-inline-field">
+              <span>Time</span>
+              <input type="time" [(ngModel)]="scheduledTime" />
+            </label>
+          </div>
+
+          <!-- Connected Pickup & Dropoff Inputs -->
+          <div class="zg-route-stack">
+            <div class="zg-route-connector" aria-hidden="true">
+              <span class="zg-dot-circle"></span>
+              <span class="zg-connector-line"></span>
+              <span class="zg-dot-square"></span>
+            </div>
+
+            <div class="zg-input-wrap">
+              <input
+                type="text"
+                class="zg-route-input"
+                placeholder="Pickup location"
+                [(ngModel)]="pickupLocation"
+                (focus)="activeField = 'pickup'"
+                aria-label="Pickup location"
+              />
+              <button
+                type="button"
+                class="zg-gps-btn"
+                (click)="fillCurrentLocation()"
+                title="Use sample city hub"
+                aria-label="Fill current city pickup landmark"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M21 3L3 10.53v.98l6.84 2.65L12.48 21h.98L21 3z"/>
+                </svg>
+              </button>
+
+              <div class="zg-suggestions-popover" *ngIf="activeField === 'pickup'">
+                <div class="zg-popover-header">
+                  <span>Popular pickups in {{ selectedCity }}</span>
+                  <button type="button" (click)="activeField = null">Close</button>
+                </div>
+                <button
+                  type="button"
+                  *ngFor="let item of currentSuggestions"
+                  class="zg-popover-item"
+                  (click)="pickSuggestion('pickup', item)"
+                >
+                  {{ item }}
+                </button>
+              </div>
+            </div>
+
+            <div class="zg-input-wrap">
+              <input
+                type="text"
+                class="zg-route-input"
+                placeholder="Dropoff location"
+                [(ngModel)]="dropoffLocation"
+                (focus)="activeField = 'dropoff'"
+                aria-label="Dropoff location"
+              />
+
+              <div class="zg-suggestions-popover" *ngIf="activeField === 'dropoff'">
+                <div class="zg-popover-header">
+                  <span>Popular destinations in {{ selectedCity }}</span>
+                  <button type="button" (click)="activeField = null">Close</button>
+                </div>
+                <button
+                  type="button"
+                  *ngFor="let item of currentSuggestions"
+                  class="zg-popover-item"
+                  (click)="pickSuggestion('dropoff', item)"
+                >
+                  {{ item }}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <p class="zg-form-error" *ngIf="formError">{{ formError }}</p>
+
+          <div class="zg-hero-actions">
+            <button type="button" class="zg-btn zg-btn-primary zg-see-prices-btn" (click)="seePrices()">
+              See prices
+            </button>
+            <a routerLink="/login" class="zg-link-underline">
+              Log in to see your recent activity
+            </a>
+          </div>
+        </div>
+
+        <!-- Right Column: Original Hero Illustration -->
+        <div class="zg-hero-media-col">
+          <div class="zg-hero-image-card">
+            <img
+              src="assets/illustrations/hero-ride.jpg"
+              alt="Traveler walking toward a white ZepGo electric ride at a sunlit airport terminal"
+              class="zg-hero-img"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Inline Estimated Fares Preview -->
+      <div class="zg-fare-preview" *ngIf="showFarePreview">
+        <div class="zg-fare-preview-header">
+          <div>
+            <h2>Estimated fares (Demo preview)</h2>
+            <p>
+              {{ pickupLocation }} &rarr; {{ dropoffLocation }} &bull;
+              <strong>{{ estimatedDistanceKm }} km</strong> &bull;
+              ~{{ estimatedDurationMin }} min
+            </p>
+          </div>
+          <button type="button" class="zg-close-preview" (click)="showFarePreview = false">Hide</button>
+        </div>
+
+        <div class="zg-fare-grid">
+          <button
+            type="button"
+            *ngFor="let opt of fareOptions"
+            class="zg-fare-card"
+            [class.selected]="selectedVehicle === opt.name"
+            (click)="selectedVehicle = opt.name"
+          >
+            <div class="zg-fare-card-top">
+              <strong>{{ opt.name }}</strong>
+              <span class="zg-fare-price">&#8377;{{ opt.price }}</span>
+            </div>
+            <div class="zg-fare-card-meta">
+              <span>{{ opt.eta }} &bull; {{ opt.seats }}</span>
+              <span class="zg-fare-tag" *ngIf="opt.tag">{{ opt.tag }}</span>
+            </div>
+          </button>
+        </div>
+
+        <div class="zg-fare-preview-footer">
+          <span class="zg-demo-note">Sample Day 1 prototype estimates. Full interactive map &amp; booking flow arrives in Day 3.</span>
+          <a routerLink="/login" class="zg-btn zg-btn-primary">Continue with {{ selectedVehicle }}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Service Suggestions Section -->
+  <section id="suggestions" class="zg-section">
+    <div class="zg-container">
+      <h2 class="zg-section-title">Suggestions</h2>
+
+      <div class="zg-suggestions-grid">
+        <article class="zg-suggestion-card" *ngFor="let item of suggestions">
+          <div class="zg-suggestion-body">
+            <div class="zg-suggestion-title-row">
+              <h3>{{ item.title }}</h3>
+              <span class="zg-planned-badge" *ngIf="item.badge">{{ item.badge }}</span>
+            </div>
+            <p>{{ item.description }}</p>
+            <a [routerLink]="item.route" [fragment]="item.id === 'reserve' ? 'reserve' : undefined" class="zg-details-pill">
+              Details
+            </a>
+          </div>
+
+          <div class="zg-suggestion-art" aria-hidden="true">
+            <!-- Clean custom vector icons per category -->
+            <svg *ngIf="item.icon === 'ride'" viewBox="0 0 80 56" fill="none">
+              <rect x="8" y="24" width="64" height="18" rx="6" fill="#019314"/>
+              <path d="M20 24l8-12h24l9 12H20z" fill="#16a34a"/>
+              <rect x="27" y="15" width="12" height="7" rx="2" fill="#eaf7ec"/>
+              <rect x="42" y="15" width="13" height="7" rx="2" fill="#eaf7ec"/>
+              <circle cx="22" cy="43" r="6" fill="#141414"/>
+              <circle cx="22" cy="43" r="2.5" fill="#ffffff"/>
+              <circle cx="58" cy="43" r="6" fill="#141414"/>
+              <circle cx="58" cy="43" r="2.5" fill="#ffffff"/>
+            </svg>
+
+            <svg *ngIf="item.icon === 'reserve'" viewBox="0 0 80 56" fill="none">
+              <rect x="16" y="8" width="42" height="40" rx="8" fill="#ffffff" stroke="#d4d4d4" stroke-width="2"/>
+              <rect x="16" y="8" width="42" height="12" rx="6" fill="#019314"/>
+              <circle cx="54" cy="38" r="11" fill="#019314"/>
+              <path d="M54 32v6l4 2" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+
+            <svg *ngIf="item.icon === 'auto'" viewBox="0 0 80 56" fill="none">
+              <path d="M16 40V22c0-7 6-12 14-12h18l10 14v16H16z" fill="#019314"/>
+              <rect x="34" y="15" width="14" height="10" rx="2" fill="#eaf7ec"/>
+              <circle cx="24" cy="42" r="6" fill="#141414"/>
+              <circle cx="54" cy="42" r="6" fill="#141414"/>
+            </svg>
+
+            <svg *ngIf="item.icon === 'intercity'" viewBox="0 0 80 56" fill="none">
+              <path d="M10 44c12-16 26-20 60-24" stroke="#019314" stroke-width="3" stroke-dasharray="5 4" stroke-linecap="round"/>
+              <circle cx="16" cy="38" r="6" fill="#141414"/>
+              <path d="M58 10a8 8 0 0 1 8 8c0 6-8 14-8 14s-8-8-8-14a8 8 0 0 1 8-8z" fill="#019314"/>
+              <circle cx="58" cy="18" r="2.8" fill="#ffffff"/>
+            </svg>
+
+            <svg *ngIf="item.icon === 'airport'" viewBox="0 0 80 56" fill="none">
+              <path d="M12 32l56-16-22 24-10-4-12 8 4-12-16 0z" fill="#019314"/>
+              <rect x="14" y="44" width="52" height="4" rx="2" fill="#d4d4d4"/>
+            </svg>
+
+            <svg *ngIf="item.icon === 'parcel'" viewBox="0 0 80 56" fill="none">
+              <rect x="18" y="14" width="44" height="32" rx="6" fill="#d97706"/>
+              <path d="M18 24h44" stroke="#fef3c7" stroke-width="3"/>
+              <rect x="34" y="14" width="12" height="16" fill="#fef3c7" opacity="0.85"/>
+            </svg>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Plan for later (Reservation Section) -->
+  <section id="reserve" class="zg-section">
+    <div class="zg-container">
+      <h2 class="zg-section-title">Plan for later</h2>
+
+      <div class="zg-reserve-banner">
+        <div class="zg-reserve-left">
+          <h3>Get your ride right with ZepGo Reserve</h3>
+          <p class="zg-reserve-subtitle">Choose your pickup date and time so your driver arrives right on schedule.</p>
+
+          <div class="zg-reserve-inputs">
+            <label class="zg-reserve-field">
+              <span>Date</span>
+              <input type="date" [(ngModel)]="reserveDate" />
+            </label>
+            <label class="zg-reserve-field">
+              <span>Time</span>
+              <input type="time" [(ngModel)]="reserveTime" />
+            </label>
+          </div>
+
+          <button type="button" class="zg-btn zg-btn-primary zg-reserve-btn" (click)="confirmReservePreview()">
+            Next
+          </button>
+
+          <p class="zg-reserve-feedback" *ngIf="reserveConfirmed">
+            Reservation slot selected for <strong>{{ reserveDate }}</strong> at <strong>{{ reserveTime }}</strong>. Complete booking on Day 3!
+          </p>
+        </div>
+
+        <div class="zg-reserve-right">
+          <div class="zg-reserve-benefits-card">
+            <h4>Benefits</h4>
+            <ul>
+              <li>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#019314" stroke-width="2" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                  <path d="M16 2v4M8 2v4M3 10h18"></path>
+                </svg>
+                <span>Choose your exact pickup time up to 90 days in advance.</span>
+              </li>
+              <li>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#019314" stroke-width="2" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <path d="M12 6v6l4 2"></path>
+                </svg>
+                <span>Extra wait time included so you never feel rushed.</span>
+              </li>
+              <li>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#019314" stroke-width="2" aria-hidden="true">
+                  <path d="M9 11l3 3L22 4"></path>
+                  <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                </svg>
+                <span>Cancel at no charge up to 60 minutes ahead of pickup.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Driver Section -->
+  <section class="zg-section">
+    <div class="zg-container">
+      <div class="zg-split-grid">
+        <div class="zg-split-media">
+          <img
+            src="assets/illustrations/hero-drive.jpg"
+            alt="Smiling ZepGo driver partner inside a modern vehicle"
+            class="zg-split-img"
+          />
+        </div>
+
+        <div class="zg-split-content">
+          <h2>Drive when you want, make what you need</h2>
+          <p>
+            Make money on your schedule with city rides, airport pickups, and scheduled trips. Use your own car or join an eligible fleet partner in your city.
+          </p>
+          <div class="zg-split-actions">
+            <a routerLink="/drive" class="zg-btn zg-btn-primary">Get started</a>
+            <a routerLink="/login" class="zg-link-underline">Already have an account? Sign in</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Business Section -->
+  <section class="zg-section">
+    <div class="zg-container">
+      <div class="zg-split-grid zg-split-reverse">
+        <div class="zg-split-content">
+          <h2>The ZepGo you know, reimagined for business</h2>
+          <p>
+            ZepGo for Business is a platform for managing team travel, airport transfers, and client commutes with automated billing and travel policy controls.
+          </p>
+          <div class="zg-split-actions">
+            <a routerLink="/business" class="zg-btn zg-btn-primary">Get started</a>
+            <a routerLink="/business" class="zg-link-underline">Check out our solutions</a>
+          </div>
+        </div>
+
+        <div class="zg-split-media">
+          <img
+            src="assets/illustrations/hero-business.jpg"
+            alt="Modern corporate buildings surrounded by greenery for ZepGo for Business"
+            class="zg-split-img"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. App Promotion Section -->
+  <section class="zg-app-promo-section">
+    <div class="zg-container">
+      <h2 class="zg-section-title">It’s easier in the apps</h2>
+
+      <div class="zg-app-grid">
+        <a routerLink="/signup" class="zg-app-card">
+          <div class="zg-qr-box" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="84" height="84" fill="none">
+              <rect width="64" height="64" rx="8" fill="#ffffff"/>
+              <rect x="6" y="6" width="18" height="18" rx="3" stroke="#000" stroke-width="4"/>
+              <rect x="12" y="12" width="6" height="6" fill="#019314"/>
+              <rect x="40" y="6" width="18" height="18" rx="3" stroke="#000" stroke-width="4"/>
+              <rect x="46" y="12" width="6" height="6" fill="#019314"/>
+              <rect x="6" y="40" width="18" height="18" rx="3" stroke="#000" stroke-width="4"/>
+              <rect x="12" y="46" width="6" height="6" fill="#019314"/>
+              <path d="M30 10h4v8h-4zm0 14h8v4h-8zm-14 6h10v4H16zm24 6h14v4H40zm-8 8h6v14h-6zm14 4h12v10H46z" fill="#000"/>
+            </svg>
+          </div>
+          <div class="zg-app-card-text">
+            <h3>Download the ZepGo app</h3>
+            <p>Scan to download &bull; Rider prototype</p>
+          </div>
+          <span class="zg-app-arrow" aria-hidden="true">&rarr;</span>
+        </a>
+
+        <a routerLink="/drive" class="zg-app-card">
+          <div class="zg-qr-box" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="84" height="84" fill="none">
+              <rect width="64" height="64" rx="8" fill="#ffffff"/>
+              <rect x="6" y="6" width="18" height="18" rx="3" stroke="#019314" stroke-width="4"/>
+              <rect x="12" y="12" width="6" height="6" fill="#000"/>
+              <rect x="40" y="6" width="18" height="18" rx="3" stroke="#019314" stroke-width="4"/>
+              <rect x="46" y="12" width="6" height="6" fill="#000"/>
+              <rect x="6" y="40" width="18" height="18" rx="3" stroke="#019314" stroke-width="4"/>
+              <rect x="12" y="46" width="6" height="6" fill="#000"/>
+              <path d="M30 8h6v10h-6zm-2 16h12v4H28zm-18 6h12v4H10zm32 6h14v4H42zm-12 8h8v12h-8zm14 6h12v8H44z" fill="#000"/>
+            </svg>
+          </div>
+          <div class="zg-app-card-text">
+            <h3>Download the Driver app</h3>
+            <p>Scan to download &bull; Driver partner</p>
+          </div>
+          <span class="zg-app-arrow" aria-hidden="true">&rarr;</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. FAQ Section -->
+  <section class="zg-section">
+    <div class="zg-container">
+      <h2 class="zg-section-title">Frequently asked questions</h2>
+
+      <div class="zg-faq-list">
+        <div class="zg-faq-item" *ngFor="let faq of faqs; let i = index">
+          <button
+            type="button"
+            class="zg-faq-question"
+            (click)="toggleFaq(i)"
+            [attr.aria-expanded]="faq.open"
+          >
+            <span>{{ faq.question }}</span>
+            <span class="zg-faq-icon">{{ faq.open ? '−' : '+' }}</span>
+          </button>
+          <div class="zg-faq-answer" *ngIf="faq.open">
+            <p>{{ faq.answer }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>

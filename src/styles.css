@@ -1,4 +1,192 @@
-/* You can add global styles to this file, and also import other style files */
+/* ZepGo Design System — Brand Green #019314 + Clean White Surfaces */
+:root {
+  --zg-green: #019314;
+  --zg-green-hover: #017a10;
+  --zg-green-active: #01660d;
+  --zg-green-tint: #eaf7ec;
+  --zg-green-border: #bfe6c5;
 
-html, body { height: 100%; }
-body { margin: 0; font-family: 'Rubik', sans-serif;; }
+  --zg-bg: #ffffff;
+  --zg-surface: #f3f3f3;
+  --zg-surface-hover: #eaeaea;
+  --zg-card-bg: #f6f6f6;
+  --zg-dark: #0b0f0c;
+
+  --zg-text: #000000;
+  --zg-text-secondary: #333333;
+  --zg-text-muted: #545454;
+  --zg-border: #e5e5e5;
+
+  --zg-radius-sm: 8px;
+  --zg-radius-md: 12px;
+  --zg-radius-lg: 16px;
+  --zg-radius-pill: 9999px;
+
+  --zg-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.06);
+  --zg-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.09);
+  --zg-font: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100%;
+  background-color: var(--zg-bg);
+  color: var(--zg-text);
+  font-family: var(--zg-font);
+  line-height: 1.5;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--zg-green);
+  outline-offset: 2px;
+}
+
+/* Shared Layout Container */
+.zg-container {
+  width: 100%;
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 24px;
+  padding-right: 24px;
+}
+
+.zg-section {
+  padding: 56px 0;
+}
+
+.zg-section-title {
+  margin: 0 0 28px;
+  font-size: clamp(26px, 3vw, 36px);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: #000000;
+}
+
+/* Shared Button System */
+.zg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 24px;
+  border-radius: var(--zg-radius-sm);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+  text-decoration: none;
+}
+
+.zg-btn:active {
+  transform: translateY(1px);
+}
+
+.zg-btn-primary {
+  background-color: var(--zg-green);
+  color: #ffffff;
+}
+
+.zg-btn-primary:hover {
+  background-color: var(--zg-green-hover);
+  color: #ffffff;
+}
+
+.zg-btn-dark {
+  background-color: #000000;
+  color: #ffffff;
+}
+
+.zg-btn-dark:hover {
+  background-color: #262626;
+  color: #ffffff;
+}
+
+.zg-btn-secondary {
+  background-color: var(--zg-surface);
+  color: var(--zg-text);
+}
+
+.zg-btn-secondary:hover {
+  background-color: var(--zg-surface-hover);
+  color: var(--zg-text);
+}
+
+.zg-btn-outline {
+  background-color: #ffffff;
+  color: var(--zg-text);
+  border-color: var(--zg-border);
+}
+
+.zg-btn-outline:hover {
+  background-color: var(--zg-surface);
+}
+
+.zg-btn-pill {
+  border-radius: var(--zg-radius-pill);
+}
+
+.zg-link-underline {
+  display: inline-block;
+  color: var(--zg-text);
+  font-size: 15px;
+  font-weight: 500;
+  border-bottom: 1px solid #b5b5b5;
+  padding-bottom: 3px;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.zg-link-underline:hover {
+  color: var(--zg-green);
+  border-bottom-color: var(--zg-green);
+}
+
+/* Shared Card */
+.zg-card {
+  background-color: var(--zg-card-bg);
+  border-radius: var(--zg-radius-md);
+  padding: 24px;
+}
+
+@media (max-width: 768px) {
+  .zg-container {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .zg-section {
+    padding: 40px 0;
+  }
+}
