@@ -500,6 +500,29 @@
   gap: 10px;
 }
 
+.zg-live-status-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--zg-green-tint);
+  border: 1px solid var(--zg-green-border);
+  color: var(--zg-green-active);
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.zg-live-pulse {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--zg-green);
+  flex-shrink: 0;
+  box-shadow: 0 0 0 4px rgba(1, 147, 20, 0.2);
+}
+
 .zg-cancel-confirm {
   margin-top: 12px;
   padding: 14px;

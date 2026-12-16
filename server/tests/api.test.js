@@ -33,9 +33,15 @@ async function jsonFetch(baseUrl, path, { method = 'GET', body, token } = {}) {
 
 test('Day 4 & Day 5 API lifecycle, permissions, duplicate/race guards, and persistence', async () => {
   await withServer(async (baseUrl) => {
-    // 1. Unauthenticated profile is rejected
+    // 1. Unauthenticated profile is rejected & unregistered login is rejected
     const unauth = await jsonFetch(baseUrl, '/api/profile');
     assert.equal(unauth.status, 401);
+
+    const unknownLogin = await jsonFetch(baseUrl, '/api/auth/login', {
+      method: 'POST',
+      body: { identifier: 'notregistered@example.com', password: 'randompassword' }
+    });
+    assert.equal(unknownLogin.status, 401);
 
     // 2. Rider demo login + profile update
     const riderLogin = await jsonFetch(baseUrl, '/api/auth/login', {

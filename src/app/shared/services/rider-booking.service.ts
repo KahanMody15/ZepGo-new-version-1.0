@@ -325,7 +325,28 @@ export class RiderBookingService {
       }
     }
 
-    const list = this.tripsSubject.value.map((t) => (t.id === bookingId ? { ...t, status } : t));
+    const list = this.tripsSubject.value.map((t) => {
+      if (t.id !== bookingId) return t;
+      const nextProgress =
+        status === 'arrived' ? 15 : status === 'in_progress' ? 55 : status === 'completed' ? 100 : t.progressPct;
+      const nextDriverX =
+        status === 'arrived'
+          ? t.pickupX ?? 34
+          : status === 'in_progress'
+            ? ((t.pickupX ?? 34) + (t.dropoffX ?? 78)) / 2
+            : status === 'completed'
+              ? t.dropoffX ?? 78
+              : t.driverX;
+      const nextDriverY =
+        status === 'arrived'
+          ? t.pickupY ?? 54
+          : status === 'in_progress'
+            ? ((t.pickupY ?? 54) + (t.dropoffY ?? 22)) / 2
+            : status === 'completed'
+              ? t.dropoffY ?? 22
+              : t.driverY;
+      return { ...t, status, progressPct: nextProgress, driverX: nextDriverX, driverY: nextDriverY };
+    });
     this.persistTrips(list);
     return { ok: true, ride: list.find((t) => t.id === bookingId) || null };
   }

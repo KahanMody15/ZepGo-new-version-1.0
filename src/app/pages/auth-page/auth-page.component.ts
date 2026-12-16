@@ -26,13 +26,18 @@ import { RiderBookingService } from '../../shared/services/rider-booking.service
           }}
         </p>
 
-        <button type="button" class="zg-demo-quick-btn" (click)="useDemoRider()">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-            <circle cx="12" cy="7" r="4"></circle>
-          </svg>
-          <span>Continue with Test Rider Account (Aarav Patel)</span>
-        </button>
+        <div class="zg-demo-btn-group">
+          <button type="button" class="zg-demo-quick-btn" (click)="useDemoRider()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+            <span>Test Rider (Aarav)</span>
+          </button>
+          <button type="button" class="zg-demo-quick-btn secondary" (click)="useDemoDriver()">
+            <span>Test Driver (Karan)</span>
+          </button>
+        </div>
 
         <div class="zg-divider-row"><span>or continue with credentials</span></div>
 
@@ -145,20 +150,30 @@ import { RiderBookingService } from '../../shared/services/rider-booking.service
       font-size: 14px;
       color: var(--zg-text-muted);
     }
+    .zg-demo-btn-group {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 8px;
+    }
     .zg-demo-quick-btn {
       width: 100%;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      padding: 12px 14px;
+      gap: 6px;
+      padding: 11px 12px;
       border-radius: 10px;
       border: 1.5px solid var(--zg-green);
       background: var(--zg-green-tint);
       color: var(--zg-green-active);
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
+    }
+    .zg-demo-quick-btn.secondary {
+      background: #ffffff;
+      border-color: var(--zg-border);
+      color: #141815;
     }
     .zg-demo-quick-btn:hover {
       background: #dcf2e0;
@@ -280,6 +295,11 @@ export class AuthPageComponent implements OnInit {
   async useDemoRider(): Promise<void> {
     await this.auth.loginWithTestAccount('rider');
     this.router.navigate(['/rider']);
+  }
+
+  async useDemoDriver(): Promise<void> {
+    await this.auth.loginWithTestAccount('driver');
+    this.router.navigate(['/driver']);
   }
 
   async submit(): Promise<void> {

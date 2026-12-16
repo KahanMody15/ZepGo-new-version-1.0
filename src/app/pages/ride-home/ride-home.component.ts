@@ -6,12 +6,15 @@ import { SubnavComponent, SubnavLink } from '../../shared/subnav/subnav.componen
 import { RiderBookingService } from '../../shared/services/rider-booking.service';
 import { VehicleCategory } from '../../shared/services/rider-booking.types';
 
-interface SuggestionCard {
-  id: 'suv' | 'sedan' | 'reserve' | 'intercity' | 'driver';
+export interface ShowcaseOption {
+  id: 'driver' | 'rider' | 'reserve' | 'intercity';
   title: string;
+  subtitle: string;
   description: string;
   badge?: string;
   stripBadge?: string;
+  metaPill: string;
+  ctaLabel: string;
   route: string;
 }
 
@@ -41,13 +44,11 @@ export class RideHomeComponent {
   private readonly bookingService = inject(RiderBookingService);
 
   readonly subnavLinks: SubnavLink[] = [
-    { label: 'Request a ride', route: '/', fragment: 'request-ride' },
-    { label: 'See prices', route: '/', fragment: 'request-ride' },
-    { label: 'SUV', route: '/services/suv' },
-    { label: 'Sedan', route: '/services/sedan' },
+    { label: 'Driver', route: '/services/driver' },
+    { label: 'Rider (SUV & Sedan)', route: '/rider' },
     { label: 'Reserve', route: '/services/reserve' },
     { label: 'Intercity', route: '/services/intercity' },
-    { label: 'Driver', route: '/services/driver' }
+    { label: 'All Options', route: '/services' }
   ];
 
   readonly cities = this.bookingService.cities;
@@ -69,39 +70,47 @@ export class RideHomeComponent {
   estimatedDurationMin = 24;
   selectedVehicle: VehicleCategory = 'Sedan';
 
-  readonly suggestions: SuggestionCard[] = [
+  // Exact requested sequence: 1. Driver -> 2. Rider (direct SUV & Sedan booking) -> 3. Reserve -> 4. Intercity
+  readonly suggestions: ShowcaseOption[] = [
     {
-      id: 'suv',
-      title: 'SUV',
-      description: 'Spacious 6-seater AC SUVs built for family trips, groups, and extra airport luggage.',
-      route: '/services/suv'
+      id: 'driver',
+      title: 'Driver',
+      subtitle: 'Personal Chauffeur & Partner',
+      description: 'Hire a background-verified driver for your own car hourly or outstation — or drive with ZepGo.',
+      metaPill: 'Verified Chauffeur',
+      ctaLabel: 'Explore Driver',
+      route: '/services/driver'
     },
     {
-      id: 'sedan',
-      title: 'Sedan',
-      description: 'Comfortable AC four-wheelers with smooth ride quality and generous boot space.',
-      stripBadge: 'Popular',
-      route: '/services/sedan'
+      id: 'rider',
+      title: 'Rider',
+      subtitle: 'AC Sedan & 6-Seater SUV',
+      description: 'Jump straight into booking an AC Sedan or spacious SUV with live map routes and upfront fares.',
+      badge: 'SUV & Sedan',
+      stripBadge: 'SUV & Sedan',
+      metaPill: '4–6 Seats • Instant',
+      ctaLabel: 'Book SUV / Sedan',
+      route: '/rider'
     },
     {
       id: 'reserve',
       title: 'Reserve',
-      description: 'Book your ride up to 90 days in advance with 15 min wait grace and free 60-min cancel.',
+      subtitle: 'Scheduled Ahead of Time',
+      description: 'Lock in your airport or meeting pickup up to 90 days in advance with 15 min wait grace.',
       badge: 'Book ahead',
       stripBadge: 'Book ahead',
+      metaPill: 'Up to 90 Days',
+      ctaLabel: 'View Reserve',
       route: '/services/reserve'
     },
     {
       id: 'intercity',
       title: 'Intercity',
-      description: 'Private city-to-city highway rides across Gujarat and India with upfront fares.',
+      subtitle: 'City-to-City Highway Cabs',
+      description: 'Comfortable one-way and round-trip highway rides between Ahmedabad, Surat, Vadodara & Rajkot.',
+      metaPill: 'Outstation AC',
+      ctaLabel: 'Explore Intercity',
       route: '/services/intercity'
-    },
-    {
-      id: 'driver',
-      title: 'Driver',
-      description: 'Hire a verified professional chauffeur for your own car, hourly or outstation.',
-      route: '/services/driver'
     }
   ];
 
@@ -109,23 +118,23 @@ export class RideHomeComponent {
 
   faqs: FaqItem[] = [
     {
-      question: 'How do I request a ride on ZepGo?',
-      answer: 'Enter your pickup and dropoff locations in the Request a ride form, then click See prices to compare Sedan, SUV, Reserve, Intercity, and Driver options before confirming.',
+      question: 'How do I book an SUV or Sedan ride on ZepGo?',
+      answer: 'Click Rider anywhere on the homepage (or enter your pickup and dropoff above and click See prices) to compare SUV and Sedan fares and confirm your ride in seconds.',
       open: true
     },
     {
       question: 'What services does ZepGo offer?',
-      answer: 'ZepGo offers five core mobility options: SUV (up to 6 seats), Sedan (up to 4 seats), Reserve (scheduled rides up to 90 days ahead), Intercity (city-to-city travel), and Driver (hire a verified chauffeur for your own car).',
+      answer: 'ZepGo offers four core experiences: Driver (hire a verified chauffeur for your car or partner with us), Rider (instant AC SUV and Sedan bookings), Reserve (book up to 90 days ahead), and Intercity (city-to-city highway rides).',
+      open: false
+    },
+    {
+      question: 'Do I need to create an account before logging in?',
+      answer: 'Yes. For your security, you can either Sign up with your name, email/phone, and password, or use our one-click Test Demo Account on the Login page.',
       open: false
     },
     {
       question: 'How does ZepGo Reserve work?',
       answer: 'Choose Schedule for later or select Reserve to book up to 90 days in advance with 15 minutes of included pickup wait time and free cancellation up to 60 minutes ahead.',
-      open: false
-    },
-    {
-      question: 'Can I hire a personal driver for my own vehicle?',
-      answer: 'Yes. Select ZepGo Driver to book a background-verified chauffeur for hourly city errands or outstation trips in your own car, or visit Drive with ZepGo to partner as a driver.',
       open: false
     },
     {
@@ -193,7 +202,7 @@ export class RideHomeComponent {
       eta: `${q.etaMin} min`,
       seats: q.seats,
       price: q.totalFare,
-      tag: q.category === 'Sedan' ? 'Popular' : q.category === 'Reserve' ? 'Book ahead' : undefined
+      tag: q.category === 'Sedan' ? 'Popular' : q.category === 'SUV' ? '6-Seater' : q.category === 'Reserve' ? 'Book ahead' : undefined
     }));
     this.showFarePreview = true;
   }

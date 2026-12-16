@@ -115,7 +115,6 @@ export class DriverDashboardComponent implements OnInit, OnDestroy {
   }
 
   async loadDashboard(): Promise<void> {
-    if (!this.auth.token) return;
     this.loading = true;
     try {
       this.dashboard = await this.driverService.fetchDashboard();
@@ -124,7 +123,7 @@ export class DriverDashboardComponent implements OnInit, OnDestroy {
       }
       this.errorMsg = '';
     } catch (err: any) {
-      this.errorMsg = err?.error?.error || 'Start the ZepGo API server (npm start in server/) to load live driver data.';
+      this.errorMsg = err?.error?.error || 'Could not load driver dashboard.';
     } finally {
       this.loading = false;
     }

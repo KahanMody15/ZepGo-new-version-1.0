@@ -11,6 +11,7 @@ import {
   CityLandmark,
   PaymentMethod,
   RideBookingRecord,
+  RideLifecycleStatus,
   SavedLocation,
   VehicleCategory,
   VehicleFareQuote
@@ -29,10 +30,10 @@ export class RiderBookingComponent implements OnInit, OnDestroy {
   private readonly realtime = inject(RealtimeService);
 
   readonly subnavLinks: SubnavLink[] = [
-    { label: 'Book a ride', route: '/rider' },
-    { label: 'Driver Portal', route: '/driver' },
+    { label: 'Book SUV & Sedan', route: '/rider' },
     { label: 'Trip History', route: '/trips' },
-    { label: 'Saved Locations', route: '/profile', fragment: 'saved' }
+    { label: 'Saved Locations', route: '/profile', fragment: 'saved' },
+    { label: 'All Services', route: '/services' }
   ];
 
   readonly cities = this.bookingService.cities;
@@ -56,7 +57,6 @@ export class RiderBookingComponent implements OnInit, OnDestroy {
   quotes: VehicleFareQuote[] = [];
   selectedVehicle: VehicleCategory = 'Sedan';
   selectedPayment: PaymentMethod = 'UPI (Demo)';
-  autoMatchDriver = false;
   promoInput = '';
   appliedPromo = '';
   promoMessage = '';
@@ -69,6 +69,7 @@ export class RiderBookingComponent implements OnInit, OnDestroy {
 
   activeRide: RideBookingRecord | null = null;
   cancelConfirmOpen = false;
+  liveCountdownText = '';
 
   ratingStars = 5;
   selectedTags: string[] = ['On-time pickup'];
@@ -76,7 +77,8 @@ export class RiderBookingComponent implements OnInit, OnDestroy {
   ratingSubmitted = false;
 
   private subs: Subscription[] = [];
-  private pollHandle: ReturnType<typeof setInterval> | null = null;
+  private autoProgressTimers: ReturnType<typeof setTimeout>[] = [];
+  private gpsAnimTimer: ReturnType<typeof setInterval> | null = null;
 
   ngOnInit(): void {
     this.realtime.connect();
@@ -114,19 +116,13 @@ export class RiderBookingComponent implements OnInit, OnDestroy {
       this.recalculateRoute();
       this.realtime.subscribeToRide(ongoing.id);
       this.step = 'active';
+      this.scheduleAutomaticTripLifecycle(ongoing);
     }
-
-    // Gentle sync every 4s while an active ride is open so cross-tab updates appear even without WebSocket
-    this.pollHandle = setInterval(() => {
-      if (this.step === 'active' && this.activeRide && this.activeRide.status !== 'completed' && this.activeRide.status !== 'cancelled') {
-        void this.bookingService.syncFromApi();
-      }
-    }, 4000);
   }
 
   ngOnDestroy(): void {
     this.subs.forEach((s) => s.unsubscribe());
-    if (this.pollHandle) clearInterval(this.pollHandle);
+    this.clearSimulationTimers();
   }
 
   get filteredLandmarks(): CityLandmark[] {
@@ -135,6 +131,18 @@ export class RiderBookingComponent implements OnInit, OnDestroy {
     return this.cityLandmarks.filter(
       (l) => l.name.toLowerCase().includes(q) || l.area.toLowerCase().includes(q)
     );
+  }
+
+  get riderQuotes(): VehicleFareQuote[] {
+    // Show flagship SUV & Sedan first, followed by Reserve, Intercity, Driver
+    const priority: Record<VehicleCategory, number> = {
+      Sedan: 1,
+      SUV: 2,
+      Reserve: 3,
+      Intercity: 4,
+      Driver: 5
+    };
+    return [...this.quotes].sort((a, b) => priority[a.category] - priority[b.category]);
   }
 
   get selectedQuote(): VehicleFareQuote | undefined {
@@ -270,8 +278,8 @@ export class RiderBookingComponent implements OnInit, OnDestroy {
     this.step = 'confirm';
   }
 
-  async confirmBooking(autoDemoLogin = false): Promise<void> {
-    if (autoDemoLogin && (!this.auth.isLoggedIn || this.auth.currentUser?.role === 'driver')) {
+  async confirmBooking(): Promise<void> {
+    if (!this.auth.isLoggedIn || this.auth.currentUser?.role === 'driver') {
       await this.auth.loginWithTestAccount('rider');
     }
     const quote = this.selectedQuote;
@@ -295,7 +303,7 @@ export class RiderBookingComponent implements OnInit, OnDestroy {
       discountApplied: quote.discount,
       paymentMethod: this.selectedPayment,
       promoCode: this.appliedPromo || undefined,
-      autoMatch: this.autoMatchDriver
+      autoMatch: true
     });
 
     this.isSubmitting = false;
@@ -312,10 +320,77 @@ export class RiderBookingComponent implements OnInit, OnDestroy {
     this.ratingSubmitted = false;
     this.cancelConfirmOpen = false;
     this.step = 'active';
+    this.scheduleAutomaticTripLifecycle(res.ride);
+  }
+
+  private scheduleAutomaticTripLifecycle(ride: RideBookingRecord): void {
+    this.clearSimulationTimers();
+    if (ride.status === 'completed' || ride.status === 'cancelled') return;
+
+    // Customer-facing automatic simulated driver dispatch & trip completion
+    if (ride.status === 'requested') {
+      this.liveCountdownText = 'Connecting you to the nearest ZepGo driver...';
+      this.autoProgressTimers.push(
+        setTimeout(() => void this.transitionCustomerRide('accepted'), 1800)
+      );
+    }
+
+    const baseDelay = ride.status === 'requested' ? 1800 : 0;
+    if (ride.status === 'requested' || ride.status === 'accepted') {
+      this.liveCountdownText = `${ride.driverName} is heading to your pickup point...`;
+      this.autoProgressTimers.push(
+        setTimeout(() => void this.transitionCustomerRide('arrived'), baseDelay + 3500)
+      );
+    }
+
+    if (ride.status !== 'in_progress') {
+      this.autoProgressTimers.push(
+        setTimeout(() => void this.transitionCustomerRide('in_progress'), baseDelay + 7000)
+      );
+    }
+
+    this.autoProgressTimers.push(
+      setTimeout(() => void this.transitionCustomerRide('completed'), baseDelay + 12500)
+    );
+  }
+
+  private async transitionCustomerRide(next: RideLifecycleStatus): Promise<void> {
+    if (!this.activeRide || this.activeRide.status === 'cancelled' || this.activeRide.status === 'completed') {
+      return;
+    }
+
+    const res = await this.bookingService.updateBookingStatus(this.activeRide.id, next, {
+      demoAdvance: true,
+      tripPin: next === 'in_progress' ? this.activeRide.tripPin : undefined
+    });
+
+    if (res.ok && res.ride) {
+      this.activeRide = res.ride;
+      if (next === 'accepted') {
+        this.liveCountdownText = `${res.ride.driverName} accepted your ride and is on the way.`;
+      } else if (next === 'arrived') {
+        this.liveCountdownText = `${res.ride.driverName} has arrived! Share PIN ${res.ride.tripPin} to begin.`;
+      } else if (next === 'in_progress') {
+        this.liveCountdownText = `On trip to ${res.ride.dropoff} — live GPS tracking active.`;
+      } else if (next === 'completed') {
+        this.liveCountdownText = 'You have arrived! Receipt generated.';
+        this.clearSimulationTimers();
+      }
+    }
+  }
+
+  private clearSimulationTimers(): void {
+    this.autoProgressTimers.forEach((t) => clearTimeout(t));
+    this.autoProgressTimers = [];
+    if (this.gpsAnimTimer) {
+      clearInterval(this.gpsAnimTimer);
+      this.gpsAnimTimer = null;
+    }
   }
 
   async cancelActiveRide(): Promise<void> {
     if (!this.activeRide) return;
+    this.clearSimulationTimers();
     const res = await this.bookingService.updateBookingStatus(this.activeRide.id, 'cancelled', {
       demoAdvance: false
     });
@@ -340,6 +415,7 @@ export class RiderBookingComponent implements OnInit, OnDestroy {
   }
 
   startNewRide(): void {
+    this.clearSimulationTimers();
     this.activeRide = null;
     this.bookingError = '';
     this.step = 'route';

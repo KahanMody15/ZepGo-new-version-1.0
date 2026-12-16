@@ -66,6 +66,10 @@
     <p class="zg-err-banner" *ngIf="errorMsg">{{ errorMsg }}</p>
     <p class="zg-ok-banner" *ngIf="actionFeedback">{{ actionFeedback }}</p>
 
+    <div class="zg-drv-card" *ngIf="loading && !dashboard" style="text-align: center; padding: 36px;">
+      Loading Driver Dashboard...
+    </div>
+
     <!-- Active Driver Dashboard -->
     <ng-container *ngIf="dashboard as data">
       <!-- Top Summary & Online/Offline Bar -->

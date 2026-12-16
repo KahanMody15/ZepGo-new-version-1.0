@@ -405,87 +405,159 @@
   color: var(--zg-text-muted);
 }
 
-/* Suggestions Grid */
-.zg-suggestions-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
+/* Attractive 4-Card Showcase Section (Driver, Rider, Reserve, Intercity) */
+.zg-showcase-band {
+  background: linear-gradient(180deg, #ffffff 0%, #f5fbf6 100%);
+  border-top: 1px solid #eef4ef;
+  border-bottom: 1px solid #eef4ef;
 }
 
-.zg-suggestion-card {
-  background-color: var(--zg-card-bg);
-  border-radius: 12px;
-  padding: 20px;
+.zg-showcase-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.zg-section-kicker {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--zg-green);
+  margin-bottom: 6px;
+}
+
+.zg-showcase-sub {
+  margin: 0;
+  font-size: 15px;
+  color: var(--zg-text-muted);
+}
+
+.zg-showcase-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.zg-showcase-card {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
-  transition: transform 0.16s ease, box-shadow 0.16s ease;
+  gap: 20px;
+  padding: 26px;
+  border-radius: 18px;
+  background: #ffffff;
+  border: 1.5px solid #e4ece6;
+  box-shadow: 0 4px 16px rgba(1, 147, 20, 0.04);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
 }
 
-.zg-suggestion-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--zg-shadow-sm);
+.zg-showcase-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--zg-green);
+  box-shadow: 0 14px 30px rgba(1, 147, 20, 0.12);
 }
 
-.zg-suggestion-body {
+.zg-showcase-card.featured {
+  background: linear-gradient(135deg, #f3fbf4 0%, #ffffff 60%);
+  border-color: var(--zg-green-border);
+}
+
+.zg-showcase-card-body {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 8px;
+  gap: 6px;
+  flex: 1;
 }
 
-.zg-suggestion-title-row {
+.zg-showcase-top {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
+  margin-bottom: 4px;
 }
 
-.zg-suggestion-title-row h3 {
-  margin: 0;
-  font-size: 17px;
-  font-weight: 700;
-}
-
-.zg-reserve-tag {
-  padding: 2px 8px;
+.zg-step-num {
+  width: 24px;
+  height: 24px;
   border-radius: 9999px;
-  background-color: var(--zg-green-tint);
-  color: var(--zg-green-active);
+  background: var(--zg-surface);
+  color: #141815;
+  font-size: 11px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.zg-meta-chip {
+  padding: 3px 10px;
+  border-radius: 9999px;
+  background: var(--zg-surface);
+  color: var(--zg-text-secondary);
   font-size: 11px;
   font-weight: 700;
 }
 
-.zg-suggestion-body p {
-  margin: 0;
-  font-size: 13px;
-  color: var(--zg-text-muted);
-  line-height: 1.45;
-}
-
-.zg-details-pill {
-  display: inline-block;
-  margin-top: 6px;
-  padding: 8px 16px;
+.zg-accent-badge {
+  padding: 3px 10px;
   border-radius: 9999px;
-  background-color: #ffffff;
-  color: var(--zg-text);
-  font-size: 13px;
-  font-weight: 600;
-  border: 1px solid var(--zg-border);
-  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  background: var(--zg-green);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
 }
 
-.zg-details-pill:hover {
-  background-color: var(--zg-green);
-  border-color: var(--zg-green);
+.zg-showcase-card-body h3 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #000000;
+}
+
+.zg-card-subtitle {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--zg-green-active);
+}
+
+.zg-showcase-card-body p {
+  margin: 2px 0 8px;
+  font-size: 14px;
+  color: var(--zg-text-muted);
+  line-height: 1.5;
+}
+
+.zg-card-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border-radius: 9999px;
+  background: var(--zg-surface);
+  color: #000000;
+  font-size: 13px;
+  font-weight: 700;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.zg-showcase-card.featured .zg-card-cta,
+.zg-showcase-card:hover .zg-card-cta {
+  background: var(--zg-green);
   color: #ffffff;
 }
 
-.zg-suggestion-art {
+.zg-showcase-art {
   flex-shrink: 0;
-  width: 82px;
-  height: 58px;
+  width: 112px;
+  height: 88px;
 }
 
 /* Split Driver & Business Sections */
@@ -643,8 +715,8 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .zg-suggestions-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .zg-showcase-grid {
+    grid-template-columns: 1fr;
   }
 
   .zg-split-grid,
@@ -712,22 +784,14 @@
   }
 
   .zg-m-icon-strip {
-    display: flex;
-    align-items: flex-end;
-    gap: 16px;
-    overflow-x: auto;
-    padding: 20px 2px 12px;
-    scrollbar-width: none;
-  }
-
-  .zg-m-icon-strip::-webkit-scrollbar {
-    display: none;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    padding: 22px 2px 12px;
   }
 
   .zg-m-strip-item {
     position: relative;
-    flex: 0 0 auto;
-    min-width: 68px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -738,31 +802,31 @@
   .zg-m-strip-badge {
     position: absolute;
     top: -16px;
-    padding: 2px 8px;
+    padding: 2px 7px;
     border-radius: 9999px;
     background: var(--zg-green);
     color: #ffffff;
-    font-size: 10px;
-    font-weight: 700;
+    font-size: 9px;
+    font-weight: 800;
     white-space: nowrap;
   }
 
   .zg-m-strip-icon {
-    width: 56px;
-    height: 40px;
+    width: 68px;
+    height: 48px;
     display: flex;
     align-items: center;
     justify-content: center;
   }
 
   .zg-m-strip-icon svg {
-    width: 54px;
-    height: 38px;
+    width: 66px;
+    height: 46px;
   }
 
   .zg-m-strip-label {
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 700;
     color: #141414;
   }
 
@@ -782,8 +846,19 @@
   }
 
   .zg-fare-grid,
-  .zg-suggestions-grid {
+  .zg-showcase-grid {
     grid-template-columns: 1fr;
+  }
+
+  .zg-showcase-card {
+    padding: 20px;
+    flex-direction: column-reverse;
+    align-items: flex-start;
+  }
+
+  .zg-showcase-art {
+    width: 92px;
+    height: 72px;
   }
 
   .zg-split-img {

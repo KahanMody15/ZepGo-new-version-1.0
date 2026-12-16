@@ -57,28 +57,12 @@ export function createApp(db, io = null) {
 
     let user = db.prepare('SELECT * FROM users WHERE LOWER(email) = LOWER(?) OR phone = ?').get(cleanId, cleanId);
     if (!user) {
-      // Auto-provision demo prototype account if user signs in with custom email/phone
-      const targetRole = role === 'driver' ? 'driver' : 'rider';
-      const id = `usr_${crypto.randomUUID().slice(0, 8)}`;
-      const now = new Date().toISOString();
-      const email = cleanId.includes('@') ? cleanId : `${id}@zepgo.demo`;
-      const phone = cleanId.includes('@') ? '+91 98765 43210' : cleanId;
-      const fullName = cleanId.includes('@')
-        ? cleanId.split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
-        : targetRole === 'driver' ? 'ZepGo Demo Driver' : 'ZepGo Rider';
-
-      db.prepare(`
-        INSERT INTO users (id, full_name, email, phone, password_hash, role, city, preferred_vehicle, is_demo_account, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, 'Ahmedabad, IN', 'Sedan', 1, ?)
-      `).run(id, fullName, email, phone, hashPassword(cleanPass), targetRole, now);
-
-      if (targetRole === 'driver') {
-        ensureDriverRecord(db, id, 'Ahmedabad, IN', 'Sedan', 'Tata Tigor EV', 'GJ-01-DEMO-01');
-      }
-
-      user = db.prepare('SELECT * FROM users WHERE id = ?').get(id);
-    } else if (!verifyPassword(cleanPass, user.password_hash)) {
-      return res.status(401).json({ error: 'Invalid password for this demo account (hint: demo1234).' });
+      return res.status(401).json({
+        error: 'Account not found. Please Sign up to create an account first, or use a Test Demo Account.'
+      });
+    }
+    if (!verifyPassword(cleanPass, user.password_hash)) {
+      return res.status(401).json({ error: 'Incorrect password. Please try again.' });
     }
 
     const token = signToken({ sub: user.id, role: user.role });
@@ -390,7 +374,8 @@ export function createApp(db, io = null) {
       if (row.rider_id !== req.user.id) {
         return res.status(403).json({ error: 'You can only update your own rides.' });
       }
-      if (nextStatus !== 'cancelled') {
+      const isAuthorizedDemoFlow = Boolean(demoAdvance) && Boolean(req.user.is_demo_account) && Boolean(row.driver_id);
+      if (nextStatus !== 'cancelled' && !isAuthorizedDemoFlow) {
         return res.status(403).json({
           error: 'Only the assigned driver can accept, start, or complete a ride. Riders can only cancel.'
         });

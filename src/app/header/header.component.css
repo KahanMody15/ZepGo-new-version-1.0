@@ -26,12 +26,21 @@
 }
 
 .zg-brand {
-  font-size: 24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 22px;
   font-weight: 800;
   letter-spacing: -0.03em;
   color: #ffffff;
   padding: 4px 2px;
   white-space: nowrap;
+}
+
+.zg-brand-mark {
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+  border-radius: 8px;
 }
 
 .zg-nav-desktop {

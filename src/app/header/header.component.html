@@ -2,7 +2,12 @@
   <div class="zg-header-inner">
     <div class="zg-header-left">
       <a routerLink="/" (click)="closeAll()" class="zg-brand" aria-label="ZepGo Home">
-        ZepGo
+        <svg class="zg-brand-mark" width="24" height="24" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect width="28" height="28" rx="8" fill="#ffffff"/>
+          <path d="M8 9.5h12L9.5 18.5H20" stroke="#019314" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="20" cy="9.5" r="2" fill="#019314"/>
+        </svg>
+        <span>ZepGo</span>
       </a>
 
       <nav class="zg-nav-desktop" aria-label="Primary navigation">
