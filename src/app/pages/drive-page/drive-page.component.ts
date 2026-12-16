@@ -1,7 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { SubnavComponent, SubnavLink } from '../../shared/subnav/subnav.component';
+import { AuthService } from '../../shared/services/auth.service';
 
 @Component({
   selector: 'app-drive-page',
@@ -22,7 +23,7 @@ import { SubnavComponent, SubnavLink } from '../../shared/subnav/subnav.componen
               </p>
               <div class="zg-split-hero-actions">
                 <a routerLink="/driver" class="zg-btn zg-btn-primary">Open Driver Dashboard</a>
-                <p class="zg-auth-hint">
+                <p class="zg-auth-hint" *ngIf="!(auth.user$ | async)">
                   Need a test account? <a routerLink="/login">Log in</a> or <a routerLink="/signup">Sign up</a>
                 </p>
               </div>
@@ -88,6 +89,7 @@ import { SubnavComponent, SubnavLink } from '../../shared/subnav/subnav.componen
   `
 })
 export class DrivePageComponent {
+  readonly auth = inject(AuthService);
   readonly subnavLinks: SubnavLink[] = [
     { label: 'Why drive with us', route: '/drive', fragment: 'benefits' },
     { label: 'Driver Dashboard', route: '/driver' },

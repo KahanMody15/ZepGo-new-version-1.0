@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { SubnavComponent, SubnavLink } from '../../shared/subnav/subnav.component';
+import { AuthService } from '../../shared/services/auth.service';
 import { RiderBookingService } from '../../shared/services/rider-booking.service';
 import { VehicleCategory } from '../../shared/services/rider-booking.types';
 
@@ -42,10 +43,11 @@ interface FaqItem {
 export class RideHomeComponent {
   private readonly router = inject(Router);
   private readonly bookingService = inject(RiderBookingService);
+  readonly auth = inject(AuthService);
 
   readonly subnavLinks: SubnavLink[] = [
     { label: 'Driver', route: '/services/driver' },
-    { label: 'Rider (SUV & Sedan)', route: '/rider' },
+    { label: 'Rider', route: '/rider' },
     { label: 'Reserve', route: '/services/reserve' },
     { label: 'Intercity', route: '/services/intercity' },
     { label: 'All Options', route: '/services' }

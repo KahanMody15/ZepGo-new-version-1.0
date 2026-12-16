@@ -20,10 +20,10 @@
       </button>
 
       <nav class="zg-m-ride-menu" *ngIf="mobileRideMenuOpen" aria-label="Ride section links">
-        <a routerLink="/rider" (click)="mobileRideMenuOpen = false">Book SUV &amp; Sedan (Rider)</a>
-        <a routerLink="/services/driver" (click)="mobileRideMenuOpen = false">ZepGo Driver</a>
-        <a routerLink="/services/reserve" (click)="mobileRideMenuOpen = false">ZepGo Reserve</a>
-        <a routerLink="/services/intercity" (click)="mobileRideMenuOpen = false">ZepGo Intercity</a>
+        <a routerLink="/services/driver" (click)="mobileRideMenuOpen = false">Driver</a>
+        <a routerLink="/rider" (click)="mobileRideMenuOpen = false">Rider</a>
+        <a routerLink="/services/reserve" (click)="mobileRideMenuOpen = false">Reserve</a>
+        <a routerLink="/services/intercity" (click)="mobileRideMenuOpen = false">Intercity</a>
         <a routerLink="/trips" (click)="mobileRideMenuOpen = false">Trip history</a>
       </nav>
     </div>
@@ -222,9 +222,14 @@
             <button type="button" class="zg-btn zg-btn-primary zg-see-prices-btn" (click)="seePrices()">
               See prices
             </button>
-            <a routerLink="/login" class="zg-link-underline">
-              Log in to see your recent activity
+            <a *ngIf="auth.user$ | async; else loginPromptLink" routerLink="/trips" class="zg-link-underline">
+              View your recent activity
             </a>
+            <ng-template #loginPromptLink>
+              <a routerLink="/login" class="zg-link-underline">
+                Log in to see your recent activity
+              </a>
+            </ng-template>
           </div>
         </div>
 
@@ -400,7 +405,12 @@
           </p>
           <div class="zg-split-actions">
             <a routerLink="/drive" class="zg-btn zg-btn-primary">Get started</a>
-            <a routerLink="/login" class="zg-link-underline">Already have an account? Sign in</a>
+            <a *ngIf="auth.user$ | async; else driverLoginLink" routerLink="/profile" class="zg-link-underline">
+              Manage your ZepGo account
+            </a>
+            <ng-template #driverLoginLink>
+              <a routerLink="/login" class="zg-link-underline">Already have an account? Sign in</a>
+            </ng-template>
           </div>
         </div>
       </div>
