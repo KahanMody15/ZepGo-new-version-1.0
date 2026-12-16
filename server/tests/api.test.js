@@ -107,6 +107,14 @@ test('Day 4 & Day 5 API lifecycle, permissions, duplicate/race guards, and persi
     });
     assert.equal(dupRes.status, 409);
 
+    // 4b. Rider CANNOT mark their own ride completed without driver acceptance
+    const riderCompleteAttempt = await jsonFetch(baseUrl, `/api/rides/${rideId}/status`, {
+      method: 'PATCH',
+      token: riderToken,
+      body: { status: 'completed', demoAdvance: true }
+    });
+    assert.equal(riderCompleteAttempt.status, 403);
+
     // 5. Two drivers race to accept the same ride — first wins, second gets 409 Conflict
     const drv1Login = await jsonFetch(baseUrl, '/api/auth/login', {
       method: 'POST',

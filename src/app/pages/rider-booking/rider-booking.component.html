@@ -234,7 +234,7 @@
 
           <!-- Progress Bar -->
           <div class="zg-stepper" *ngIf="ride.status !== 'cancelled'">
-            <div class="zg-step-item active">Assigned</div>
+            <div class="zg-step-item" [class.active]="ride.status !== 'requested'">Assigned</div>
             <div class="zg-step-item" [class.active]="ride.status === 'arrived' || ride.status === 'in_progress' || ride.status === 'completed'">Arrived</div>
             <div class="zg-step-item" [class.active]="ride.status === 'in_progress' || ride.status === 'completed'">On Trip</div>
             <div class="zg-step-item" [class.active]="ride.status === 'completed'">Completed</div>
@@ -253,14 +253,22 @@
             </div>
           </div>
 
-          <!-- Demo Status Controls while Ride is Ongoing -->
-          <div class="zg-demo-controls" *ngIf="ride.status !== 'completed' && ride.status !== 'cancelled'">
-            <button type="button" class="zg-btn zg-btn-primary" (click)="advanceDemoStatus()">
-              Simulate Next Stage (Demo) &rarr;
-            </button>
-            <button type="button" class="zg-btn zg-btn-outline" (click)="cancelConfirmOpen = !cancelConfirmOpen">
-              Cancel Ride
-            </button>
+          <!-- Rider Waiting / Driver-Controlled Status Notice -->
+          <div class="zg-driver-wait-box" *ngIf="ride.status !== 'completed' && ride.status !== 'cancelled'">
+            <p *ngIf="ride.status === 'requested'" style="margin: 0 0 12px; font-size: 13px; color: #333;">
+              <strong>Waiting for driver acceptance:</strong> A ride cannot start or complete until a driver accepts it. Open the Driver Dashboard to accept this request.
+            </p>
+            <p *ngIf="ride.status !== 'requested'" style="margin: 0 0 12px; font-size: 13px; color: #333;">
+              <strong>Live Driver Flow:</strong> Share Trip PIN <strong>{{ ride.tripPin }}</strong> with {{ ride.driverName }}. Only the driver can mark Arrived, verify the PIN, and complete the ride from the Driver Dashboard.
+            </p>
+            <div class="zg-demo-controls">
+              <a routerLink="/driver" class="zg-btn zg-btn-primary">
+                Open Driver Dashboard &rarr;
+              </a>
+              <button type="button" class="zg-btn zg-btn-outline" (click)="cancelConfirmOpen = !cancelConfirmOpen">
+                Cancel Ride
+              </button>
+            </div>
           </div>
 
           <div class="zg-cancel-confirm" *ngIf="cancelConfirmOpen && ride.status !== 'completed' && ride.status !== 'cancelled'">

@@ -11,7 +11,6 @@ import {
   CityLandmark,
   PaymentMethod,
   RideBookingRecord,
-  RideLifecycleStatus,
   SavedLocation,
   VehicleCategory,
   VehicleFareQuote
@@ -77,6 +76,7 @@ export class RiderBookingComponent implements OnInit, OnDestroy {
   ratingSubmitted = false;
 
   private subs: Subscription[] = [];
+  private pollHandle: ReturnType<typeof setInterval> | null = null;
 
   ngOnInit(): void {
     this.realtime.connect();
@@ -115,10 +115,18 @@ export class RiderBookingComponent implements OnInit, OnDestroy {
       this.realtime.subscribeToRide(ongoing.id);
       this.step = 'active';
     }
+
+    // Gentle sync every 4s while an active ride is open so cross-tab updates appear even without WebSocket
+    this.pollHandle = setInterval(() => {
+      if (this.step === 'active' && this.activeRide && this.activeRide.status !== 'completed' && this.activeRide.status !== 'cancelled') {
+        void this.bookingService.syncFromApi();
+      }
+    }, 4000);
   }
 
   ngOnDestroy(): void {
     this.subs.forEach((s) => s.unsubscribe());
+    if (this.pollHandle) clearInterval(this.pollHandle);
   }
 
   get filteredLandmarks(): CityLandmark[] {
@@ -306,28 +314,10 @@ export class RiderBookingComponent implements OnInit, OnDestroy {
     this.step = 'active';
   }
 
-  async advanceDemoStatus(): Promise<void> {
-    if (!this.activeRide) return;
-    const order: RideLifecycleStatus[] = ['requested', 'accepted', 'arrived', 'in_progress', 'completed'];
-    const idx = order.indexOf(this.activeRide.status);
-    if (idx >= 0 && idx < order.length - 1) {
-      const next = order[idx + 1];
-      const res = await this.bookingService.updateBookingStatus(this.activeRide.id, next, {
-        demoAdvance: true,
-        tripPin: next === 'in_progress' ? this.activeRide.tripPin : undefined
-      });
-      if (res.ok && res.ride) {
-        this.activeRide = res.ride;
-      } else if (res.error) {
-        this.bookingError = res.error;
-      }
-    }
-  }
-
   async cancelActiveRide(): Promise<void> {
     if (!this.activeRide) return;
     const res = await this.bookingService.updateBookingStatus(this.activeRide.id, 'cancelled', {
-      demoAdvance: true
+      demoAdvance: false
     });
     if (res.ok && res.ride) {
       this.activeRide = res.ride;

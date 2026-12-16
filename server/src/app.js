@@ -390,15 +390,22 @@ export function createApp(db, io = null) {
       if (row.rider_id !== req.user.id) {
         return res.status(403).json({ error: 'You can only update your own rides.' });
       }
-      const isDemoSim = Boolean(demoAdvance) && Boolean(req.user.is_demo_account);
-      if (nextStatus !== 'cancelled' && !isDemoSim) {
-        return res.status(403).json({ error: 'Riders can only cancel rides; driver actions require driver role.' });
+      if (nextStatus !== 'cancelled') {
+        return res.status(403).json({
+          error: 'Only the assigned driver can accept, start, or complete a ride. Riders can only cancel.'
+        });
       }
     } else if (req.user.role === 'driver') {
       const drv = db.prepare('SELECT * FROM drivers WHERE user_id = ?').get(req.user.id);
-      if (!drv || (row.driver_id && row.driver_id !== drv.id)) {
-        return res.status(403).json({ error: 'Ride is assigned to another driver.' });
+      if (!drv || row.driver_id !== drv.id) {
+        return res.status(403).json({ error: 'Accept this ride first, or it is assigned to another driver.' });
       }
+    }
+
+    if (nextStatus !== 'cancelled' && !row.driver_id) {
+      return res.status(409).json({
+        error: 'A driver must accept this ride before it can progress or be completed.'
+      });
     }
 
     if (!isValidTransition(row.status, nextStatus)) {
