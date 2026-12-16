@@ -1,16 +1,17 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { SubnavComponent, SubnavLink } from '../../shared/subnav/subnav.component';
 import { RiderBookingService } from '../../shared/services/rider-booking.service';
-import { SavedLocation, VehicleCategory } from '../../shared/services/rider-booking.types';
+import { VehicleCategory } from '../../shared/services/rider-booking.types';
 
 interface SuggestionCard {
   id: 'suv' | 'sedan' | 'reserve' | 'intercity' | 'driver';
   title: string;
   description: string;
   badge?: string;
+  stripBadge?: string;
   route: string;
 }
 
@@ -35,7 +36,7 @@ interface FaqItem {
   templateUrl: './ride-home.component.html',
   styleUrls: ['./ride-home.component.css']
 })
-export class RideHomeComponent implements OnInit {
+export class RideHomeComponent {
   private readonly router = inject(Router);
   private readonly bookingService = inject(RiderBookingService);
 
@@ -50,14 +51,10 @@ export class RideHomeComponent implements OnInit {
   ];
 
   readonly cities = this.bookingService.cities;
-  savedLocations: SavedLocation[] = [];
 
   selectedCity = 'Ahmedabad, IN';
   showCityPicker = false;
-
-  // Mobile-specific state
-  mobileTab: 'Rides' | 'Reserve' | 'Intercity' | 'Driver' = 'Rides';
-  mobileWhereTo = '';
+  mobileRideMenuOpen = false;
 
   pickupMode: 'now' | 'later' = 'now';
   pickupLocation = '';
@@ -83,6 +80,7 @@ export class RideHomeComponent implements OnInit {
       id: 'sedan',
       title: 'Sedan',
       description: 'Comfortable AC four-wheelers with smooth ride quality and generous boot space.',
+      stripBadge: 'Popular',
       route: '/services/sedan'
     },
     {
@@ -90,6 +88,7 @@ export class RideHomeComponent implements OnInit {
       title: 'Reserve',
       description: 'Book your ride up to 90 days in advance with 15 min wait grace and free 60-min cancel.',
       badge: 'Book ahead',
+      stripBadge: 'Book ahead',
       route: '/services/reserve'
     },
     {
@@ -116,7 +115,7 @@ export class RideHomeComponent implements OnInit {
     },
     {
       question: 'What services does ZepGo offer?',
-      answer: 'ZepGo focuses on five core mobility options: SUV (up to 6 seats), Sedan (up to 4 seats), Reserve (scheduled rides up to 90 days ahead), Intercity (city-to-city travel), and Driver (hire a verified chauffeur for your own car).',
+      answer: 'ZepGo offers five core mobility options: SUV (up to 6 seats), Sedan (up to 4 seats), Reserve (scheduled rides up to 90 days ahead), Intercity (city-to-city travel), and Driver (hire a verified chauffeur for your own car).',
       open: false
     },
     {
@@ -135,12 +134,6 @@ export class RideHomeComponent implements OnInit {
       open: false
     }
   ];
-
-  ngOnInit(): void {
-    this.bookingService.savedLocations$.subscribe((locs) => {
-      this.savedLocations = locs;
-    });
-  }
 
   private getDefaultDate(): string {
     const tomorrow = new Date(Date.now() + 86400000);
@@ -211,26 +204,6 @@ export class RideHomeComponent implements OnInit {
       pickup: this.pickupLocation.trim() || this.currentSuggestions[0],
       dropoff: this.dropoffLocation.trim() || this.currentSuggestions[1],
       vehicle: this.selectedVehicle
-    });
-    this.router.navigate(['/rider']);
-  }
-
-  mobileQuickGo(dropoff?: string, vehicleOverride?: VehicleCategory): void {
-    const vehicle: VehicleCategory =
-      vehicleOverride ||
-      (this.mobileTab === 'Reserve'
-        ? 'Reserve'
-        : this.mobileTab === 'Intercity'
-          ? 'Intercity'
-          : this.mobileTab === 'Driver'
-            ? 'Driver'
-            : 'Sedan');
-
-    this.bookingService.setDraftRoute({
-      city: this.selectedCity,
-      pickup: this.currentSuggestions[0] || `City Center, ${this.selectedCity}`,
-      dropoff: (dropoff || this.mobileWhereTo || this.currentSuggestions[1] || '').trim(),
-      vehicle
     });
     this.router.navigate(['/rider']);
   }

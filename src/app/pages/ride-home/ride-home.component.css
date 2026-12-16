@@ -2,8 +2,8 @@
   background-color: #ffffff;
 }
 
-/* Mobile-first App Shell (hidden on desktop) */
-.zg-mobile-home {
+/* Mobile Ride Dropdown + Horizontal Icon Strip (hidden on desktop) */
+.zg-mobile-top-strip {
   display: none;
 }
 
@@ -70,7 +70,7 @@
 
 .zg-hero-title {
   margin: 0 0 20px;
-  font-size: clamp(34px, 4.4vw, 52px);
+  font-size: clamp(32px, 4.4vw, 52px);
   font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1.08;
@@ -296,7 +296,7 @@
 
 /* Inline Fare Preview */
 .zg-fare-preview {
-  margin-top: 32px;
+  margin-top: 28px;
   border: 1px solid var(--zg-green-border);
   background-color: #ffffff;
   border-radius: 16px;
@@ -659,286 +659,131 @@
 }
 
 /* =======================================================
-   PROPER MOBILE WEB VIEW (<= 768px)
+   MOBILE WEB VIEW (<= 768px) — Matches User Screenshots
    ======================================================= */
 @media (max-width: 768px) {
   .zg-desktop-subnav-wrap,
-  .zg-desktop-hero,
-  .zg-desktop-suggestions {
+  .zg-hero-media-col {
     display: none;
   }
 
-  .zg-mobile-home {
+  .zg-mobile-top-strip {
     display: block;
-    padding: 14px 16px 8px;
+    background: #ffffff;
+    padding: 14px 0 4px;
   }
 
-  .zg-m-top-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 12px;
-  }
-
-  .zg-m-city-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    border: none;
-    background: transparent;
-    padding: 4px 0;
-    font-size: 14px;
-    font-weight: 700;
-    color: #141414;
-    cursor: pointer;
-  }
-
-  .zg-m-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--zg-green);
-  }
-
-  .zg-m-trips-pill {
-    padding: 6px 12px;
-    border-radius: 9999px;
-    background: var(--zg-surface);
-    font-size: 12px;
-    font-weight: 700;
-    color: #141414;
-  }
-
-  .zg-m-mode-tabs {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    border-bottom: 1px solid #eeeeee;
-    margin-bottom: 14px;
-  }
-
-  .zg-m-mode-tabs button {
-    border: none;
-    background: transparent;
-    padding: 10px 4px;
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--zg-text-muted);
-    border-bottom: 2.5px solid transparent;
-    cursor: pointer;
-  }
-
-  .zg-m-mode-tabs button.active {
-    color: var(--zg-green);
-    border-bottom-color: var(--zg-green);
-  }
-
-  .zg-m-search-pill {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    background: var(--zg-surface);
-    border-radius: 9999px;
-    padding: 6px 8px 6px 16px;
-    border: 1.5px solid #e5e5e5;
-    margin-bottom: 10px;
-  }
-
-  .zg-m-search-pill input {
-    flex: 1;
-    min-width: 0;
-    height: 38px;
-    border: none;
-    background: transparent;
-    font-size: 15px;
-    font-weight: 600;
-    color: #000000;
-    outline: none;
-  }
-
-  .zg-m-later-btn {
+  .zg-m-ride-trigger {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 8px 12px;
-    border-radius: 9999px;
-    border: 1px solid var(--zg-border);
-    background: #ffffff;
-    font-size: 13px;
-    font-weight: 700;
-    color: #141414;
-    cursor: pointer;
-    flex-shrink: 0;
-  }
-
-  .zg-m-go-btn {
-    width: 100%;
-    border-radius: 12px;
-    margin-bottom: 14px;
-  }
-
-  .zg-m-recent-card {
-    border: 1px solid #eeeeee;
-    border-radius: 14px;
-    overflow: hidden;
-    margin-bottom: 20px;
-    background: #ffffff;
-  }
-
-  .zg-m-recent-row {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 12px 14px;
     border: none;
-    border-bottom: 1px solid #f2f2f2;
-    background: #ffffff;
-    text-align: left;
+    background: transparent;
+    padding: 4px 0;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #000000;
     cursor: pointer;
   }
 
-  .zg-m-recent-row:last-child {
-    border-bottom: none;
-  }
-
-  .zg-m-recent-icon {
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
-    background: var(--zg-surface);
-    color: #141414;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-
-  .zg-m-recent-text {
-    flex: 1;
-    min-width: 0;
+  .zg-m-ride-menu {
     display: flex;
     flex-direction: column;
+    gap: 2px;
+    margin: 6px 0 12px;
+    padding: 8px;
+    border-radius: 12px;
+    background: var(--zg-card-bg);
+    border: 1px solid var(--zg-border);
   }
 
-  .zg-m-recent-text strong {
+  .zg-m-ride-menu a {
+    padding: 9px 10px;
+    border-radius: 8px;
     font-size: 14px;
-    color: #000000;
+    font-weight: 600;
+    color: #141414;
   }
 
-  .zg-m-recent-text small {
-    font-size: 12px;
-    color: var(--zg-text-muted);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .zg-m-chevron {
-    font-size: 20px;
-    color: var(--zg-text-muted);
-  }
-
-  .zg-m-section-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 12px;
-  }
-
-  .zg-m-section-head h2 {
-    margin: 0;
-    font-size: 18px;
-    font-weight: 800;
-  }
-
-  .zg-m-section-head a {
-    font-size: 13px;
-    font-weight: 700;
+  .zg-m-ride-menu a:hover {
+    background: var(--zg-green-tint);
     color: var(--zg-green);
   }
 
-  .zg-m-tile-grid {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 8px;
-    margin-bottom: 24px;
+  .zg-m-icon-strip {
+    display: flex;
+    align-items: flex-end;
+    gap: 16px;
+    overflow-x: auto;
+    padding: 20px 2px 12px;
+    scrollbar-width: none;
   }
 
-  .zg-m-tile {
+  .zg-m-icon-strip::-webkit-scrollbar {
+    display: none;
+  }
+
+  .zg-m-strip-item {
     position: relative;
+    flex: 0 0 auto;
+    min-width: 68px;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 6px;
     text-align: center;
-    font-size: 12px;
-    font-weight: 700;
-    color: #141414;
   }
 
-  .zg-m-tile-box {
-    width: 100%;
-    height: 58px;
-    border-radius: 14px;
-    background: var(--zg-surface);
+  .zg-m-strip-badge {
+    position: absolute;
+    top: -16px;
+    padding: 2px 8px;
+    border-radius: 9999px;
+    background: var(--zg-green);
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .zg-m-strip-icon {
+    width: 56px;
+    height: 40px;
     display: flex;
     align-items: center;
     justify-content: center;
   }
 
-  .zg-m-tile-badge {
-    position: absolute;
-    top: -6px;
-    padding: 1px 6px;
-    border-radius: 9999px;
-    background: var(--zg-green);
-    color: #ffffff;
-    font-size: 9px;
-    font-weight: 800;
+  .zg-m-strip-icon svg {
+    width: 54px;
+    height: 38px;
   }
 
-  .zg-m-carousel {
-    display: flex;
-    gap: 12px;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    padding-bottom: 6px;
-    scrollbar-width: none;
+  .zg-m-strip-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #141414;
   }
 
-  .zg-m-carousel::-webkit-scrollbar {
-    display: none;
+  .zg-hero-section {
+    padding: 10px 0 32px;
   }
 
-  .zg-m-promo-card {
-    flex: 0 0 240px;
-    scroll-snap-align: start;
-    border-radius: 14px;
-    overflow: hidden;
-    border: 1px solid var(--zg-border);
-    background: #ffffff;
+  .zg-hero-title {
+    font-size: 34px;
+    margin-bottom: 16px;
   }
 
-  .zg-m-promo-card img {
+  .zg-see-prices-btn {
     width: 100%;
-    height: 120px;
-    object-fit: cover;
+    padding: 15px 24px;
+    font-size: 16px;
   }
 
-  .zg-m-promo-body {
-    padding: 10px 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-
-  .zg-m-promo-body strong {
-    font-size: 14px;
-  }
-
-  .zg-m-promo-body span {
-    font-size: 12px;
-    color: var(--zg-text-muted);
+  .zg-fare-grid,
+  .zg-suggestions-grid {
+    grid-template-columns: 1fr;
   }
 
   .zg-split-img {
