@@ -10,8 +10,8 @@ import {
   VehicleFareQuote
 } from './rider-booking.types';
 
-const TRIPS_KEY = 'zepgo_day3_trips';
-const SAVED_KEY = 'zepgo_day3_saved_locations';
+const TRIPS_KEY = 'zepgo_trips_v2';
+const SAVED_KEY = 'zepgo_saved_locations_v2';
 
 @Injectable({ providedIn: 'root' })
 export class RiderBookingService {
@@ -91,7 +91,6 @@ export class RiderBookingService {
     );
     if (matched) return matched;
 
-    // Deterministic synthetic pin if user typed custom address
     const base = list[fallbackIndex % list.length];
     const hash = Array.from(clean || 'zepgo').reduce((acc, c) => acc + c.charCodeAt(0), 0);
     return {
@@ -139,16 +138,17 @@ export class RiderBookingService {
       etaOffset: number;
       tagline: string;
     }> = [
-      { category: 'Bike', seats: '1 seat', base: 20, perKm: 7, fee: 5, etaOffset: 2, tagline: 'Fastest pickup • Helmet included' },
-      { category: 'Auto', seats: '3 seats', base: 25, perKm: 11, fee: 8, etaOffset: 3, tagline: 'Everyday metered-style comfort' },
       { category: 'Sedan', seats: '4 seats', base: 65, perKm: 17, fee: 12, etaOffset: 4, tagline: 'AC comfort • Extra boot space' },
-      { category: 'SUV', seats: '6 seats', base: 95, perKm: 22, fee: 18, etaOffset: 6, tagline: 'Spacious family & airport SUV' }
+      { category: 'SUV', seats: '6 seats', base: 95, perKm: 22, fee: 18, etaOffset: 6, tagline: 'Spacious family & airport SUV' },
+      { category: 'Reserve', seats: 'Scheduled', base: 120, perKm: 18, fee: 15, etaOffset: 15, tagline: '15 min wait grace • Free cancel 60m prior' },
+      { category: 'Intercity', seats: '4–6 seats', base: 180, perKm: 16, fee: 20, etaOffset: 12, tagline: 'Outstation city-to-city highway cab' },
+      { category: 'Driver', seats: 'Your car', base: 149, perKm: 8, fee: 10, etaOffset: 14, tagline: 'Hire a verified chauffeur for your car' }
     ];
 
     const quotes: VehicleFareQuote[] = specs.map((s) => {
       const distanceCharge = Math.round(distanceKm * s.perKm);
       const rawTotal = s.base + distanceCharge + s.fee;
-      const appliedDiscount = Math.min(discountAmount, Math.max(0, rawTotal - 20));
+      const appliedDiscount = Math.min(discountAmount, Math.max(0, rawTotal - 40));
       return {
         category: s.category,
         seats: s.seats,
@@ -185,10 +185,11 @@ export class RiderBookingService {
     promoCode?: string;
   }): RideBookingRecord {
     const driversByVehicle: Record<VehicleCategory, { name: string; model: string; plate: string; rating: number }> = {
-      Bike: { name: 'Rohan Desai', model: 'Ather 450X EV', plate: 'GJ-01-ZB-4412', rating: 4.9 },
-      Auto: { name: 'Mahesh Solanki', model: 'Bajaj RE E-Auto', plate: 'GJ-01-ZA-1180', rating: 4.8 },
       Sedan: { name: 'Karan Mehta', model: 'Tata Tigor EV', plate: 'GJ-01-ZS-7824', rating: 4.9 },
-      SUV: { name: 'Vikram Jadeja', model: 'BYD eMAX 7 SUV', plate: 'GJ-01-ZX-9031', rating: 4.95 }
+      SUV: { name: 'Vikram Jadeja', model: 'BYD eMAX 7 SUV', plate: 'GJ-01-ZX-9031', rating: 4.95 },
+      Reserve: { name: 'Siddharth Joshi', model: 'MG ZS EV Reserve', plate: 'GJ-01-ZR-5520', rating: 4.92 },
+      Intercity: { name: 'Harshvardhan Gohil', model: 'Toyota Innova Hycross', plate: 'GJ-01-ZI-3319', rating: 4.88 },
+      Driver: { name: 'Prakash Parmar', model: 'Verified Personal Chauffeur', plate: 'Personal Car', rating: 4.94 }
     };
 
     const driver = driversByVehicle[payload.vehicle];
@@ -305,18 +306,18 @@ export class RiderBookingService {
         city: 'Ahmedabad, IN',
         pickup: 'Navrangpura Bus Stand, Ahmedabad',
         dropoff: 'Sardar Vallabhbhai Patel Intl Airport (AMD)',
-        distanceKm: 11.8,
-        etaMin: 26,
-        vehicle: 'Sedan',
-        fareTotal: 278,
+        distanceKm: 13.1,
+        etaMin: 33,
+        vehicle: 'Reserve',
+        fareTotal: 371,
         paymentMethod: 'UPI (Demo)',
         discountApplied: 0,
         status: 'completed',
         tripPin: '4921',
-        driverName: 'Karan Mehta',
-        driverRating: 4.9,
-        vehicleModel: 'Tata Tigor EV',
-        vehiclePlate: 'GJ-01-ZS-7824',
+        driverName: 'Siddharth Joshi',
+        driverRating: 4.92,
+        vehicleModel: 'MG ZS EV Reserve',
+        vehiclePlate: 'GJ-01-ZR-5520',
         createdAt: new Date(Date.now() - 86400000 * 2).toISOString(),
         ratingStars: 5,
         ratingTags: ['On-time pickup', 'Clean vehicle']
@@ -328,16 +329,16 @@ export class RiderBookingService {
         dropoff: 'Sabarmati Riverfront, Ahmedabad',
         distanceKm: 7.4,
         etaMin: 19,
-        vehicle: 'Auto',
-        fareTotal: 114,
+        vehicle: 'SUV',
+        fareTotal: 276,
         paymentMethod: 'Cash',
         discountApplied: 0,
         status: 'completed',
         tripPin: '3108',
-        driverName: 'Mahesh Solanki',
-        driverRating: 4.8,
-        vehicleModel: 'Bajaj RE E-Auto',
-        vehiclePlate: 'GJ-01-ZA-1180',
+        driverName: 'Vikram Jadeja',
+        driverRating: 4.95,
+        vehicleModel: 'BYD eMAX 7 SUV',
+        vehiclePlate: 'GJ-01-ZX-9031',
         createdAt: new Date(Date.now() - 86400000 * 5).toISOString()
       }
     ];

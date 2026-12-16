@@ -1,11 +1,204 @@
-<app-subnav title="Ride" [links]="subnavLinks"></app-subnav>
+<div class="zg-desktop-subnav-wrap">
+  <app-subnav title="Ride" [links]="subnavLinks"></app-subnav>
+</div>
 
 <main class="zg-ride-page">
-  <!-- 1. Hero Section: Request a ride -->
-  <section id="request-ride" class="zg-hero-section">
+  <!-- =======================================================
+       MOBILE APP-LIKE SHELL (Visible <= 768px)
+       ======================================================= -->
+  <section class="zg-mobile-home" aria-label="Mobile quick ride booking">
+    <!-- Top City + Quick Activity Row -->
+    <div class="zg-m-top-row">
+      <button type="button" class="zg-m-city-btn" (click)="showCityPicker = !showCityPicker">
+        <span class="zg-m-dot"></span>
+        <span>{{ selectedCity }}</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+          <path d="M6 9l6 6 6-6"></path>
+        </svg>
+      </button>
+      <a routerLink="/trips" class="zg-m-trips-pill">Activity</a>
+    </div>
+
+    <div class="zg-city-picker" *ngIf="showCityPicker" style="margin-bottom: 12px;">
+      <button
+        type="button"
+        *ngFor="let city of cities"
+        class="zg-city-chip"
+        [class.active]="city === selectedCity"
+        (click)="selectCity(city)"
+      >
+        {{ city }}
+      </button>
+    </div>
+
+    <!-- Uber-style Top Service Mode Tabs (Rides | Reserve | Intercity | Driver) -->
+    <div class="zg-m-mode-tabs" role="tablist">
+      <button type="button" [class.active]="mobileTab === 'Rides'" (click)="mobileTab = 'Rides'">Rides</button>
+      <button type="button" [class.active]="mobileTab === 'Reserve'" (click)="mobileTab = 'Reserve'">Reserve</button>
+      <button type="button" [class.active]="mobileTab === 'Intercity'" (click)="mobileTab = 'Intercity'">Intercity</button>
+      <button type="button" [class.active]="mobileTab === 'Driver'" (click)="mobileTab = 'Driver'">Driver</button>
+    </div>
+
+    <!-- Rounded "Where to?" Search Pill + Later Button -->
+    <div class="zg-m-search-pill">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2.4" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"></circle>
+        <path d="M21 21l-4.35-4.35"></path>
+      </svg>
+      <input
+        type="text"
+        [(ngModel)]="mobileWhereTo"
+        (keyup.enter)="mobileQuickGo()"
+        [placeholder]="
+          mobileTab === 'Driver' ? 'Where do you need a driver?' :
+          mobileTab === 'Intercity' ? 'Which city are you travelling to?' :
+          mobileTab === 'Reserve' ? 'Destination for scheduled ride' :
+          'Where to?'
+        "
+        aria-label="Destination search"
+      />
+      <button type="button" class="zg-m-later-btn" (click)="mobileQuickGo(undefined, 'Reserve')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+          <path d="M16 2v4M8 2v4M3 10h18"></path>
+        </svg>
+        <span>Later</span>
+      </button>
+    </div>
+
+    <button type="button" class="zg-btn zg-btn-primary zg-m-go-btn" (click)="mobileQuickGo()">
+      See {{ mobileTab }} fares &amp; map
+    </button>
+
+    <!-- Recent / Saved Places List -->
+    <div class="zg-m-recent-card" *ngIf="savedLocations.length">
+      <button
+        type="button"
+        *ngFor="let loc of savedLocations"
+        class="zg-m-recent-row"
+        (click)="mobileQuickGo(loc.address)"
+      >
+        <span class="zg-m-recent-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 7v5l3 2"></path>
+          </svg>
+        </span>
+        <span class="zg-m-recent-text">
+          <strong>{{ loc.label }}</strong>
+          <small>{{ loc.address }}</small>
+        </span>
+        <span class="zg-m-chevron" aria-hidden="true">&rsaquo;</span>
+      </button>
+    </div>
+
+    <!-- For You: 5 Service Quick Tiles (SUV, Sedan, Reserve, Intercity, Driver) -->
+    <div class="zg-m-section-head">
+      <h2>Services for you</h2>
+      <a routerLink="/services">See all &rsaquo;</a>
+    </div>
+
+    <div class="zg-m-tile-grid">
+      <a routerLink="/services/suv" class="zg-m-tile">
+        <div class="zg-m-tile-box">
+          <svg viewBox="0 0 64 44" width="44" height="30" fill="none">
+            <rect x="6" y="18" width="52" height="15" rx="5" fill="#019314"/>
+            <path d="M13 18l6-9h26l8 9H13z" fill="#16a34a"/>
+            <circle cx="18" cy="34" r="5" fill="#141414"/>
+            <circle cx="46" cy="34" r="5" fill="#141414"/>
+          </svg>
+        </div>
+        <span>SUV</span>
+      </a>
+
+      <a routerLink="/services/sedan" class="zg-m-tile">
+        <div class="zg-m-tile-box">
+          <svg viewBox="0 0 64 44" width="44" height="30" fill="none">
+            <rect x="8" y="19" width="48" height="14" rx="5" fill="#019314"/>
+            <path d="M18 19l6-9h18l7 9H18z" fill="#16a34a"/>
+            <circle cx="19" cy="34" r="5" fill="#141414"/>
+            <circle cx="45" cy="34" r="5" fill="#141414"/>
+          </svg>
+        </div>
+        <span>Sedan</span>
+      </a>
+
+      <a routerLink="/services/reserve" class="zg-m-tile">
+        <span class="zg-m-tile-badge">90d</span>
+        <div class="zg-m-tile-box">
+          <svg viewBox="0 0 64 44" width="44" height="30" fill="none">
+            <rect x="14" y="6" width="32" height="30" rx="6" fill="#ffffff" stroke="#d4d4d4" stroke-width="2"/>
+            <rect x="14" y="6" width="32" height="9" rx="4" fill="#019314"/>
+            <circle cx="43" cy="29" r="8" fill="#019314"/>
+            <path d="M43 25v4l3 1.5" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <span>Reserve</span>
+      </a>
+
+      <a routerLink="/services/intercity" class="zg-m-tile">
+        <span class="zg-m-tile-badge">Highway</span>
+        <div class="zg-m-tile-box">
+          <svg viewBox="0 0 64 44" width="44" height="30" fill="none">
+            <path d="M10 34c10-12 20-16 44-18" stroke="#019314" stroke-width="3" stroke-dasharray="4 3" stroke-linecap="round"/>
+            <circle cx="14" cy="30" r="5" fill="#141414"/>
+            <path d="M47 8a6 6 0 0 1 6 6c0 5-6 11-6 11s-6-6-6-11a6 6 0 0 1 6-6z" fill="#019314"/>
+          </svg>
+        </div>
+        <span>Intercity</span>
+      </a>
+
+      <a routerLink="/services/driver" class="zg-m-tile">
+        <div class="zg-m-tile-box">
+          <svg viewBox="0 0 64 44" width="44" height="30" fill="none">
+            <circle cx="32" cy="22" r="14" stroke="#019314" stroke-width="3.5"/>
+            <circle cx="32" cy="22" r="3.5" fill="#141414"/>
+            <path d="M18 22h10.5M35.5 22H46M32 25.5V36" stroke="#141414" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <span>Driver</span>
+      </a>
+    </div>
+
+    <!-- Horizontal Scrollable Getaway & Feature Cards -->
+    <div class="zg-m-section-head">
+      <h2>Explore with ZepGo</h2>
+      <a routerLink="/travel">Travel &rsaquo;</a>
+    </div>
+
+    <div class="zg-m-carousel">
+      <a routerLink="/services/intercity" class="zg-m-promo-card">
+        <img src="assets/illustrations/hero-about.jpg" alt="Intercity highway rides across Gujarat" />
+        <div class="zg-m-promo-body">
+          <strong>Intercity Getaways</strong>
+          <span>Ahmedabad &harr; Surat, Vadodara &amp; Rajkot</span>
+        </div>
+      </a>
+
+      <a routerLink="/services/reserve" class="zg-m-promo-card">
+        <img src="assets/illustrations/hero-ride.jpg" alt="ZepGo Reserve airport transfers" />
+        <div class="zg-m-promo-body">
+          <strong>Airport Reserve</strong>
+          <span>15 min wait grace &amp; free 60m cancel</span>
+        </div>
+      </a>
+
+      <a routerLink="/services/driver" class="zg-m-promo-card">
+        <img src="assets/illustrations/hero-drive.jpg" alt="Hire a verified ZepGo Driver" />
+        <div class="zg-m-promo-body">
+          <strong>Hire a Driver</strong>
+          <span>Verified chauffeurs for your own car</span>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <!-- =======================================================
+       DESKTOP HERO SECTION (Visible > 768px)
+       ======================================================= -->
+  <section id="request-ride" class="zg-hero-section zg-desktop-hero">
     <div class="zg-container">
       <div class="zg-hero-grid">
-        <!-- Left Column: Pickup / Destination Form -->
         <div class="zg-hero-form-col">
           <div class="zg-city-row">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -36,7 +229,7 @@
               <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 10.41l3.29 3.3-1.42 1.41L11 13.24V6h2z"/>
               </svg>
-              <span>{{ pickupMode === 'now' ? 'Pickup now' : 'Schedule for later' }}</span>
+              <span>{{ pickupMode === 'now' ? 'Pickup now' : 'Schedule for later (Reserve)' }}</span>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M6 9l6 6 6-6"></path>
               </svg>
@@ -54,7 +247,6 @@
             </label>
           </div>
 
-          <!-- Connected Pickup & Dropoff Inputs -->
           <div class="zg-route-stack">
             <div class="zg-route-connector" aria-hidden="true">
               <span class="zg-dot-circle"></span>
@@ -138,7 +330,6 @@
           </div>
         </div>
 
-        <!-- Right Column: Original Hero Illustration -->
         <div class="zg-hero-media-col">
           <div class="zg-hero-image-card">
             <img
@@ -193,16 +384,17 @@
     </div>
   </section>
 
-  <!-- 2. Service Suggestions Section (SUV, Sedan, Bike, Auto) -->
-  <section id="suggestions" class="zg-section">
+  <!-- 2. Service Suggestions Section (SUV, Sedan, Reserve, Intercity, Driver) -->
+  <section id="suggestions" class="zg-section zg-desktop-suggestions">
     <div class="zg-container">
-      <h2 class="zg-section-title">Ride options</h2>
+      <h2 class="zg-section-title">Ride &amp; mobility options</h2>
 
-      <div class="zg-suggestions-grid zg-suggestions-4">
+      <div class="zg-suggestions-grid">
         <article class="zg-suggestion-card" *ngFor="let item of suggestions">
           <div class="zg-suggestion-body">
             <div class="zg-suggestion-title-row">
               <h3>{{ item.title }}</h3>
+              <span class="zg-reserve-tag" *ngIf="item.badge">{{ item.badge }}</span>
             </div>
             <p>{{ item.description }}</p>
             <a [routerLink]="item.route" class="zg-details-pill">
@@ -233,17 +425,24 @@
               <circle cx="58" cy="43" r="2.5" fill="#ffffff"/>
             </svg>
 
-            <svg *ngIf="item.id === 'bike'" viewBox="0 0 80 56" fill="none">
-              <circle cx="22" cy="40" r="8" stroke="#141414" stroke-width="3.5" fill="none"/>
-              <circle cx="58" cy="40" r="8" stroke="#141414" stroke-width="3.5" fill="none"/>
-              <path d="M22 40l14-14h12l10 14M38 26l-4-8h8" stroke="#019314" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <svg *ngIf="item.id === 'reserve'" viewBox="0 0 80 56" fill="none">
+              <rect x="16" y="8" width="42" height="40" rx="8" fill="#ffffff" stroke="#d4d4d4" stroke-width="2"/>
+              <rect x="16" y="8" width="42" height="12" rx="6" fill="#019314"/>
+              <circle cx="54" cy="38" r="11" fill="#019314"/>
+              <path d="M54 32v6l4 2" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
             </svg>
 
-            <svg *ngIf="item.id === 'auto'" viewBox="0 0 80 56" fill="none">
-              <path d="M16 40V22c0-7 6-12 14-12h18l10 14v16H16z" fill="#019314"/>
-              <rect x="34" y="15" width="14" height="10" rx="2" fill="#eaf7ec"/>
-              <circle cx="24" cy="42" r="6" fill="#141414"/>
-              <circle cx="54" cy="42" r="6" fill="#141414"/>
+            <svg *ngIf="item.id === 'intercity'" viewBox="0 0 80 56" fill="none">
+              <path d="M10 44c12-16 26-20 60-24" stroke="#019314" stroke-width="3" stroke-dasharray="5 4" stroke-linecap="round"/>
+              <circle cx="16" cy="38" r="6" fill="#141414"/>
+              <path d="M58 10a8 8 0 0 1 8 8c0 6-8 14-8 14s-8-8-8-14a8 8 0 0 1 8-8z" fill="#019314"/>
+              <circle cx="58" cy="18" r="2.8" fill="#ffffff"/>
+            </svg>
+
+            <svg *ngIf="item.id === 'driver'" viewBox="0 0 80 56" fill="none">
+              <circle cx="40" cy="28" r="18" stroke="#019314" stroke-width="4"/>
+              <circle cx="40" cy="28" r="4.5" fill="#141414"/>
+              <path d="M22 28h13.5M44.5 28H58M40 32.5V46" stroke="#141414" stroke-width="3" stroke-linecap="round"/>
             </svg>
           </div>
         </article>
@@ -251,7 +450,7 @@
     </div>
   </section>
 
-  <!-- 4. Driver Section -->
+  <!-- 3. Driver Section -->
   <section class="zg-section">
     <div class="zg-container">
       <div class="zg-split-grid">
@@ -266,7 +465,7 @@
         <div class="zg-split-content">
           <h2>Drive when you want, make what you need</h2>
           <p>
-            Make money on your schedule with city rides, airport pickups, and scheduled trips. Use your own car or join an eligible fleet partner in your city.
+            Earn on your schedule driving Sedan, SUV, Reserve, and Intercity trips — or work as a verified ZepGo Driver chauffeur.
           </p>
           <div class="zg-split-actions">
             <a routerLink="/drive" class="zg-btn zg-btn-primary">Get started</a>
@@ -277,14 +476,14 @@
     </div>
   </section>
 
-  <!-- 5. Business Section -->
+  <!-- 4. Business Section -->
   <section class="zg-section">
     <div class="zg-container">
       <div class="zg-split-grid zg-split-reverse">
         <div class="zg-split-content">
           <h2>The ZepGo you know, reimagined for business</h2>
           <p>
-            ZepGo for Business is a platform for managing team travel, airport transfers, and client commutes with automated billing and travel policy controls.
+            ZepGo for Business is a platform for managing team travel, airport pickups, and intercity commutes with automated billing and policy controls.
           </p>
           <div class="zg-split-actions">
             <a routerLink="/business" class="zg-btn zg-btn-primary">Get started</a>
@@ -303,13 +502,13 @@
     </div>
   </section>
 
-  <!-- 6. App Promotion Section -->
+  <!-- 5. App Promotion Section -->
   <section class="zg-app-promo-section">
     <div class="zg-container">
       <h2 class="zg-section-title">It’s easier in the apps</h2>
 
       <div class="zg-app-grid">
-        <a routerLink="/signup" class="zg-app-card">
+        <a routerLink="/rider" class="zg-app-card">
           <div class="zg-qr-box" aria-hidden="true">
             <svg viewBox="0 0 64 64" width="84" height="84" fill="none">
               <rect width="64" height="64" rx="8" fill="#ffffff"/>
@@ -352,7 +551,7 @@
     </div>
   </section>
 
-  <!-- 7. FAQ Section -->
+  <!-- 6. FAQ Section -->
   <section class="zg-section">
     <div class="zg-container">
       <h2 class="zg-section-title">Frequently asked questions</h2>

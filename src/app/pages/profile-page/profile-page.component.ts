@@ -50,10 +50,11 @@ import { SavedLocation, VehicleCategory } from '../../shared/services/rider-book
                 <label>
                   <span>Preferred ride category</span>
                   <select [(ngModel)]="editVehicle" name="editVehicle">
-                    <option value="SUV">ZepGo SUV</option>
                     <option value="Sedan">ZepGo Sedan</option>
-                    <option value="Bike">ZepGo Bike</option>
-                    <option value="Auto">ZepGo Auto</option>
+                    <option value="SUV">ZepGo SUV</option>
+                    <option value="Reserve">ZepGo Reserve</option>
+                    <option value="Intercity">ZepGo Intercity</option>
+                    <option value="Driver">ZepGo Driver</option>
                   </select>
                 </label>
 

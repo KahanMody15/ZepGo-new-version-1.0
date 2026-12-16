@@ -3,7 +3,7 @@ export type ServiceStatus = 'available' | 'planned';
 export interface ZepGoService {
   slug: string;
   name: string;
-  category: 'Two-Wheeler' | 'Three-Wheeler' | 'Four-Wheeler';
+  category: 'City Cab' | 'Scheduled' | 'Outstation' | 'Chauffeur';
   status: ServiceStatus;
   tagline: string;
   description: string;
@@ -22,11 +22,11 @@ export const ZEPGO_SERVICES: ZepGoService[] = [
   {
     slug: 'suv',
     name: 'ZepGo SUV',
-    category: 'Four-Wheeler',
+    category: 'City Cab',
     status: 'available',
     tagline: 'Spacious AC SUVs built for families, groups, and extra luggage.',
     description:
-      'Travel together in comfortable 6-seater SUVs with dual-zone cooling, generous cargo room, and top-rated drivers for city, airport, and intercity journeys.',
+      'Travel together in comfortable 6-seater SUVs with dual-zone cooling, generous cargo room, and verified drivers for city, airport, and group journeys.',
     seats: 'Up to 6 passengers',
     eta: '5–8 min',
     baseFare: '₹95',
@@ -37,18 +37,18 @@ export const ZEPGO_SERVICES: ZepGoService[] = [
       'Extra luggage capacity for full-size suitcases and airport bags',
       'Verified drivers with live route sharing and upfront trip pricing'
     ],
-    useCases: ['Family airport transfers', 'Group outings and events', 'Comfortable intercity highway travel'],
+    useCases: ['Family airport transfers', 'Group outings and celebrations', 'Multi-bag city and highway travel'],
     image: 'assets/illustrations/hero-travel.jpg',
     imageAlt: 'ZepGo SUV group and airport travel'
   },
   {
     slug: 'sedan',
     name: 'ZepGo Sedan',
-    category: 'Four-Wheeler',
+    category: 'City Cab',
     status: 'available',
     tagline: 'Smooth, air-conditioned sedans for everyday and executive rides.',
     description:
-      'Enjoy quiet cabin comfort, extra legroom, and dedicated boot space with ZepGo Sedan — ideal for office commutes, client meetings, and airport drops.',
+      'Enjoy quiet cabin comfort, extra legroom, and dedicated boot space with ZepGo Sedan — ideal for daily office commutes, client meetings, and airport drops.',
     seats: 'Up to 4 passengers',
     eta: '4–6 min',
     baseFare: '₹65',
@@ -64,47 +64,69 @@ export const ZEPGO_SERVICES: ZepGoService[] = [
     imageAlt: 'ZepGo Sedan comfortable electric car ride'
   },
   {
-    slug: 'bike',
-    name: 'ZepGo Bike',
-    category: 'Two-Wheeler',
+    slug: 'reserve',
+    name: 'ZepGo Reserve',
+    category: 'Scheduled',
     status: 'available',
-    tagline: 'Fast, budget-friendly two-wheeler rides that beat city traffic.',
+    tagline: 'Book your ride in advance up to 90 days ahead with extra wait grace.',
     description:
-      'Get across town quickly during peak hours with doorstep Bike pickups, spare BIS-certified helmets, and transparent per-kilometer fares.',
-    seats: '1 passenger',
-    eta: '2–4 min',
-    baseFare: '₹20',
-    perKmRate: '₹7/km',
-    minFare: '₹25',
+      'Plan early-morning flights, important meetings, or event arrivals ahead of time. Your driver is assigned ahead of schedule with 15 minutes of included wait time and free cancellation up to 60 minutes prior.',
+    seats: 'Sedan & SUV',
+    eta: 'Scheduled pickup',
+    baseFare: '₹120',
+    perKmRate: '₹18/km',
+    minFare: '₹149',
     highlights: [
-      'BIS-certified spare helmet provided by every ZepGo Bike driver',
-      'Fastest pickup times through busy city streets and market lanes',
-      'Most economical option for solo daily commuting'
+      'Lock in your exact pickup date and time up to 90 days in advance',
+      '15 minutes of included pickup wait time so you never feel rushed',
+      'Free cancellation up to 60 minutes before your scheduled pickup'
     ],
-    useCases: ['Quick solo office or college trips', 'Last-mile metro and bus station hops', 'Short peak-hour errands'],
-    image: 'assets/illustrations/hero-about.jpg',
-    imageAlt: 'ZepGo Bike fast urban city travel'
+    useCases: ['Early morning 4 AM flight departures', 'Important client or hospital appointments', 'Guaranteed event pickups'],
+    image: 'assets/illustrations/hero-ride.jpg',
+    imageAlt: 'ZepGo Reserve scheduled pickup'
   },
   {
-    slug: 'auto',
-    name: 'ZepGo Auto',
-    category: 'Three-Wheeler',
+    slug: 'intercity',
+    name: 'ZepGo Intercity',
+    category: 'Outstation',
     status: 'available',
-    tagline: 'Convenient doorstep auto-rickshaws with upfront transparent pricing.',
+    tagline: 'Comfortable city-to-city highway rides across Gujarat and India.',
     description:
-      'Request an Auto right from your phone with zero fare haggling, live trip tracking, and easy cash or digital payment options.',
-    seats: 'Up to 3 passengers',
-    eta: '3–5 min',
-    baseFare: '₹25',
-    perKmRate: '₹11/km',
-    minFare: '₹35',
+      'Skip crowded terminals and rigid timetables with private one-way or round-trip Sedan and SUV cabs between Ahmedabad, Surat, Vadodara, Rajkot, and nearby destinations.',
+    seats: '4–6 passengers',
+    eta: '10–15 min or scheduled',
+    baseFare: '₹399',
+    perKmRate: '₹15–₹20/km',
+    minFare: '₹899',
     highlights: [
-      'Upfront estimated fare before booking — no meter negotiation',
-      'Doorstep pickup from neighborhood streets and main junctions',
-      'Share live ride progress and driver details with family'
+      'Door-to-door pickup and dropoff across cities without transfers',
+      'Available in AC Sedan and spacious 6-seater SUV configurations',
+      'Upfront distance, toll, and return estimate before departure'
     ],
-    useCases: ['Neighborhood shopping and errands', 'Short family city trips', 'Railway and bus terminal transfers'],
+    useCases: ['Ahmedabad ↔ Vadodara / Surat / Rajkot trips', 'Same-day business round trips', 'Weekend family getaways'],
+    image: 'assets/illustrations/hero-about.jpg',
+    imageAlt: 'ZepGo Intercity highway mobility'
+  },
+  {
+    slug: 'driver',
+    name: 'ZepGo Driver',
+    category: 'Chauffeur',
+    status: 'available',
+    tagline: 'Hire a verified professional driver for your own car — or drive with ZepGo.',
+    description:
+      'Need a trusted chauffeur for your personal or family car? Book a background-verified ZepGo Driver for hourly city errands, late-night returns, or outstation trips — or join our driver partner network to earn on your own schedule.',
+    seats: 'Your personal car',
+    eta: '12–18 min',
+    baseFare: '₹199 / 2 hrs',
+    perKmRate: '₹99/extra hr',
+    minFare: '₹199',
+    highlights: [
+      'Background-verified chauffeurs trained for manual & automatic cars',
+      'Flexible hourly city packages and outstation chauffeur trips',
+      'Looking to drive & earn instead? Switch to Drive with ZepGo anytime'
+    ],
+    useCases: ['Elderly or family medical visits in your own car', 'Safe late-night returns after events', 'Full-day business meetings across town'],
     image: 'assets/illustrations/hero-drive.jpg',
-    imageAlt: 'ZepGo Auto everyday city commute'
+    imageAlt: 'ZepGo verified professional driver inside vehicle'
   }
 ];

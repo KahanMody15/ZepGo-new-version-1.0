@@ -2,6 +2,11 @@
   background-color: #ffffff;
 }
 
+/* Mobile-first App Shell (hidden on desktop) */
+.zg-mobile-home {
+  display: none;
+}
+
 /* Hero Section */
 .zg-hero-section {
   padding: 40px 0 56px;
@@ -331,7 +336,7 @@
 
 .zg-fare-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 12px;
   margin-bottom: 18px;
 }
@@ -360,7 +365,7 @@
   justify-content: space-between;
   align-items: center;
   margin-bottom: 6px;
-  font-size: 16px;
+  font-size: 15px;
 }
 
 .zg-fare-price {
@@ -395,12 +400,15 @@
   gap: 12px;
 }
 
-.zg-demo-note { font-size: 13px; color: var(--zg-text-muted); }
+.zg-demo-note {
+  font-size: 13px;
+  color: var(--zg-text-muted);
+}
 
 /* Suggestions Grid */
 .zg-suggestions-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
 }
 
@@ -439,11 +447,11 @@
   font-weight: 700;
 }
 
-.zg-planned-badge {
+.zg-reserve-tag {
   padding: 2px 8px;
   border-radius: 9999px;
-  background-color: #fef3c7;
-  color: #92400e;
+  background-color: var(--zg-green-tint);
+  color: var(--zg-green-active);
   font-size: 11px;
   font-weight: 700;
 }
@@ -480,106 +488,6 @@
   height: 58px;
 }
 
-/* Reserve Banner */
-.zg-reserve-banner {
-  display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
-  gap: 32px;
-  background: linear-gradient(135deg, #eaf7ec 0%, #d8f1dc 100%);
-  border: 1px solid var(--zg-green-border);
-  border-radius: 16px;
-  padding: 36px;
-  align-items: center;
-}
-
-.zg-reserve-left h3 {
-  margin: 0 0 10px;
-  font-size: clamp(24px, 2.8vw, 32px);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-}
-
-.zg-reserve-subtitle {
-  margin: 0 0 20px;
-  font-size: 15px;
-  color: var(--zg-text-secondary);
-}
-
-.zg-reserve-inputs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  max-width: 420px;
-  margin-bottom: 18px;
-}
-
-.zg-reserve-field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--zg-text-secondary);
-}
-
-.zg-reserve-field input {
-  height: 44px;
-  padding: 0 12px;
-  border-radius: 8px;
-  border: 1px solid var(--zg-green-border);
-  background: #ffffff;
-  font-size: 14px;
-}
-
-.zg-reserve-btn {
-  min-width: 140px;
-}
-
-.zg-reserve-feedback {
-  margin: 14px 0 0;
-  padding: 10px 14px;
-  border-radius: 8px;
-  background: #ffffff;
-  border-left: 4px solid var(--zg-green);
-  font-size: 14px;
-  color: var(--zg-text);
-}
-
-.zg-reserve-benefits-card {
-  background-color: #ffffff;
-  border-radius: 14px;
-  padding: 26px;
-  box-shadow: var(--zg-shadow-sm);
-}
-
-.zg-reserve-benefits-card h4 {
-  margin: 0 0 18px;
-  font-size: 18px;
-  font-weight: 700;
-}
-
-.zg-reserve-benefits-card ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.zg-reserve-benefits-card li {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  font-size: 14px;
-  color: var(--zg-text-secondary);
-}
-
-.zg-reserve-benefits-card svg {
-  flex-shrink: 0;
-  margin-top: 2px;
-}
-
 /* Split Driver & Business Sections */
 .zg-split-grid {
   display: grid;
@@ -598,7 +506,7 @@
 
 .zg-split-content h2 {
   margin: 0 0 16px;
-  font-size: clamp(28px, 3.2vw, 40px);
+  font-size: clamp(26px, 3.2vw, 40px);
   font-weight: 800;
   letter-spacing: -0.025em;
   line-height: 1.15;
@@ -725,15 +633,10 @@
   max-width: 820px;
 }
 
-/* Responsive Breakpoints */
 @media (max-width: 1024px) {
   .zg-hero-grid {
     grid-template-columns: 1fr;
     gap: 32px;
-  }
-
-  .zg-hero-img {
-    height: 320px;
   }
 
   .zg-fare-grid {
@@ -744,7 +647,6 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .zg-reserve-banner,
   .zg-split-grid,
   .zg-app-grid {
     grid-template-columns: 1fr;
@@ -756,24 +658,295 @@
   }
 }
 
-@media (max-width: 640px) {
-  .zg-hero-section {
-    padding: 24px 0 40px;
+/* =======================================================
+   PROPER MOBILE WEB VIEW (<= 768px)
+   ======================================================= */
+@media (max-width: 768px) {
+  .zg-desktop-subnav-wrap,
+  .zg-desktop-hero,
+  .zg-desktop-suggestions {
+    display: none;
   }
 
-  .zg-hero-img,
+  .zg-mobile-home {
+    display: block;
+    padding: 14px 16px 8px;
+  }
+
+  .zg-m-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .zg-m-city-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    border: none;
+    background: transparent;
+    padding: 4px 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: #141414;
+    cursor: pointer;
+  }
+
+  .zg-m-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--zg-green);
+  }
+
+  .zg-m-trips-pill {
+    padding: 6px 12px;
+    border-radius: 9999px;
+    background: var(--zg-surface);
+    font-size: 12px;
+    font-weight: 700;
+    color: #141414;
+  }
+
+  .zg-m-mode-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-bottom: 1px solid #eeeeee;
+    margin-bottom: 14px;
+  }
+
+  .zg-m-mode-tabs button {
+    border: none;
+    background: transparent;
+    padding: 10px 4px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--zg-text-muted);
+    border-bottom: 2.5px solid transparent;
+    cursor: pointer;
+  }
+
+  .zg-m-mode-tabs button.active {
+    color: var(--zg-green);
+    border-bottom-color: var(--zg-green);
+  }
+
+  .zg-m-search-pill {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--zg-surface);
+    border-radius: 9999px;
+    padding: 6px 8px 6px 16px;
+    border: 1.5px solid #e5e5e5;
+    margin-bottom: 10px;
+  }
+
+  .zg-m-search-pill input {
+    flex: 1;
+    min-width: 0;
+    height: 38px;
+    border: none;
+    background: transparent;
+    font-size: 15px;
+    font-weight: 600;
+    color: #000000;
+    outline: none;
+  }
+
+  .zg-m-later-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-radius: 9999px;
+    border: 1px solid var(--zg-border);
+    background: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    color: #141414;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .zg-m-go-btn {
+    width: 100%;
+    border-radius: 12px;
+    margin-bottom: 14px;
+  }
+
+  .zg-m-recent-card {
+    border: 1px solid #eeeeee;
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 20px;
+    background: #ffffff;
+  }
+
+  .zg-m-recent-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border: none;
+    border-bottom: 1px solid #f2f2f2;
+    background: #ffffff;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .zg-m-recent-row:last-child {
+    border-bottom: none;
+  }
+
+  .zg-m-recent-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--zg-surface);
+    color: #141414;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .zg-m-recent-text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .zg-m-recent-text strong {
+    font-size: 14px;
+    color: #000000;
+  }
+
+  .zg-m-recent-text small {
+    font-size: 12px;
+    color: var(--zg-text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .zg-m-chevron {
+    font-size: 20px;
+    color: var(--zg-text-muted);
+  }
+
+  .zg-m-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .zg-m-section-head h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 800;
+  }
+
+  .zg-m-section-head a {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--zg-green);
+  }
+
+  .zg-m-tile-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+
+  .zg-m-tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: #141414;
+  }
+
+  .zg-m-tile-box {
+    width: 100%;
+    height: 58px;
+    border-radius: 14px;
+    background: var(--zg-surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .zg-m-tile-badge {
+    position: absolute;
+    top: -6px;
+    padding: 1px 6px;
+    border-radius: 9999px;
+    background: var(--zg-green);
+    color: #ffffff;
+    font-size: 9px;
+    font-weight: 800;
+  }
+
+  .zg-m-carousel {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 6px;
+    scrollbar-width: none;
+  }
+
+  .zg-m-carousel::-webkit-scrollbar {
+    display: none;
+  }
+
+  .zg-m-promo-card {
+    flex: 0 0 240px;
+    scroll-snap-align: start;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--zg-border);
+    background: #ffffff;
+  }
+
+  .zg-m-promo-card img {
+    width: 100%;
+    height: 120px;
+    object-fit: cover;
+  }
+
+  .zg-m-promo-body {
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .zg-m-promo-body strong {
+    font-size: 14px;
+  }
+
+  .zg-m-promo-body span {
+    font-size: 12px;
+    color: var(--zg-text-muted);
+  }
+
   .zg-split-img {
-    height: 240px;
+    height: 220px;
   }
 
-  .zg-fare-grid,
-  .zg-suggestions-grid,
-  .zg-reserve-inputs {
-    grid-template-columns: 1fr;
-  }
-
-  .zg-reserve-banner {
-    padding: 24px 20px;
+  .zg-app-promo-section {
+    padding: 36px 0;
   }
 
   .zg-app-card {

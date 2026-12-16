@@ -1,4 +1,4 @@
-export type VehicleCategory = 'SUV' | 'Sedan' | 'Bike' | 'Auto';
+export type VehicleCategory = 'Sedan' | 'SUV' | 'Reserve' | 'Intercity' | 'Driver';
 
 export type RideLifecycleStatus =
   | 'requested'

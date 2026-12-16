@@ -663,11 +663,16 @@
 @media (max-width: 980px) {
   .zg-booking-layout {
     grid-template-columns: 1fr;
+    gap: 16px;
   }
   .zg-map-panel {
     position: static;
+    order: -1;
   }
   .zg-map-canvas {
-    height: 320px;
+    height: 240px;
+  }
+  .zg-booking-panel {
+    padding: 18px 16px;
   }
 }

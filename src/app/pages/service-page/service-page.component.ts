@@ -23,8 +23,9 @@ export class ServicePageComponent implements OnInit {
     { label: 'All services', route: '/services' },
     { label: 'SUV', route: '/services/suv' },
     { label: 'Sedan', route: '/services/sedan' },
-    { label: 'Bike', route: '/services/bike' },
-    { label: 'Auto', route: '/services/auto' }
+    { label: 'Reserve', route: '/services/reserve' },
+    { label: 'Intercity', route: '/services/intercity' },
+    { label: 'Driver', route: '/services/driver' }
   ];
 
   ngOnInit(): void {

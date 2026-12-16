@@ -1,22 +1,21 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { SubnavComponent, SubnavLink } from '../../shared/subnav/subnav.component';
 import { RiderBookingService } from '../../shared/services/rider-booking.service';
-import { VehicleCategory } from '../../shared/services/rider-booking.types';
+import { SavedLocation, VehicleCategory } from '../../shared/services/rider-booking.types';
 
 interface SuggestionCard {
-  id: string;
+  id: 'suv' | 'sedan' | 'reserve' | 'intercity' | 'driver';
   title: string;
   description: string;
   badge?: string;
   route: string;
-  icon: 'ride' | 'auto';
 }
 
 interface FarePreviewOption {
-  name: string;
+  name: VehicleCategory;
   eta: string;
   seats: string;
   price: number;
@@ -36,7 +35,7 @@ interface FaqItem {
   templateUrl: './ride-home.component.html',
   styleUrls: ['./ride-home.component.css']
 })
-export class RideHomeComponent {
+export class RideHomeComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly bookingService = inject(RiderBookingService);
 
@@ -45,63 +44,20 @@ export class RideHomeComponent {
     { label: 'See prices', route: '/', fragment: 'request-ride' },
     { label: 'SUV', route: '/services/suv' },
     { label: 'Sedan', route: '/services/sedan' },
-    { label: 'Bike', route: '/services/bike' },
-    { label: 'Auto', route: '/services/auto' }
+    { label: 'Reserve', route: '/services/reserve' },
+    { label: 'Intercity', route: '/services/intercity' },
+    { label: 'Driver', route: '/services/driver' }
   ];
 
-  readonly cities = [
-    'Ahmedabad, IN',
-    'Surat, IN',
-    'Vadodara, IN',
-    'Rajkot, IN',
-    'Bhavnagar, IN',
-    'Mumbai, IN',
-    'Delhi, IN'
-  ];
-
-  readonly cityLandmarks: Record<string, string[]> = {
-    'Ahmedabad, IN': [
-      'Navrangpura Bus Stand, Ahmedabad',
-      'Sardar Vallabhbhai Patel Intl Airport (AMD)',
-      'SG Highway, Bodakdev, Ahmedabad',
-      'Kalupur Railway Station, Ahmedabad',
-      'Sabarmati Riverfront, Ahmedabad'
-    ],
-    'Surat, IN': [
-      'Adajan Circle, Surat',
-      'Surat International Airport (STV)',
-      'Piplod Dumas Road, Surat',
-      'Surat Railway Station'
-    ],
-    'Vadodara, IN': [
-      'Alkapuri, Vadodara',
-      'Vadodara Airport (BDQ)',
-      'Sayajigunj Railway Station, Vadodara'
-    ],
-    'Rajkot, IN': [
-      'Race Course Road, Rajkot',
-      'Rajkot International Airport (HSR)',
-      'Kalawad Road, Rajkot'
-    ],
-    'Bhavnagar, IN': [
-      'Waghawadi Road, Bhavnagar',
-      'Bhavnagar Airport (BHU)',
-      'Gariyadhar Highway, Bhavnagar'
-    ],
-    'Mumbai, IN': [
-      'Bandra Kurla Complex (BKC), Mumbai',
-      'Chhatrapati Shivaji Maharaj Intl Airport (BOM)',
-      'Andheri West Metro, Mumbai'
-    ],
-    'Delhi, IN': [
-      'Connaught Place, New Delhi',
-      'Indira Gandhi Intl Airport (DEL)',
-      'Cyber Hub, Gurugram'
-    ]
-  };
+  readonly cities = this.bookingService.cities;
+  savedLocations: SavedLocation[] = [];
 
   selectedCity = 'Ahmedabad, IN';
   showCityPicker = false;
+
+  // Mobile-specific state
+  mobileTab: 'Rides' | 'Reserve' | 'Intercity' | 'Driver' = 'Rides';
+  mobileWhereTo = '';
 
   pickupMode: 'now' | 'later' = 'now';
   pickupLocation = '';
@@ -114,36 +70,39 @@ export class RideHomeComponent {
   showFarePreview = false;
   estimatedDistanceKm = 11.4;
   estimatedDurationMin = 24;
-  selectedVehicle = 'Sedan';
+  selectedVehicle: VehicleCategory = 'Sedan';
 
   readonly suggestions: SuggestionCard[] = [
     {
       id: 'suv',
       title: 'SUV',
       description: 'Spacious 6-seater AC SUVs built for family trips, groups, and extra airport luggage.',
-      route: '/services/suv',
-      icon: 'ride'
+      route: '/services/suv'
     },
     {
       id: 'sedan',
       title: 'Sedan',
       description: 'Comfortable AC four-wheelers with smooth ride quality and generous boot space.',
-      route: '/services/sedan',
-      icon: 'ride'
+      route: '/services/sedan'
     },
     {
-      id: 'bike',
-      title: 'Bike',
-      description: 'Quick, budget-friendly two-wheeler pickups to glide past peak city traffic.',
-      route: '/services/bike',
-      icon: 'auto'
+      id: 'reserve',
+      title: 'Reserve',
+      description: 'Book your ride up to 90 days in advance with 15 min wait grace and free 60-min cancel.',
+      badge: 'Book ahead',
+      route: '/services/reserve'
     },
     {
-      id: 'auto',
-      title: 'Auto',
-      description: 'Convenient doorstep three-wheeler auto-rickshaws with upfront transparent fares.',
-      route: '/services/auto',
-      icon: 'auto'
+      id: 'intercity',
+      title: 'Intercity',
+      description: 'Private city-to-city highway rides across Gujarat and India with upfront fares.',
+      route: '/services/intercity'
+    },
+    {
+      id: 'driver',
+      title: 'Driver',
+      description: 'Hire a verified professional chauffeur for your own car, hourly or outstation.',
+      route: '/services/driver'
     }
   ];
 
@@ -152,22 +111,22 @@ export class RideHomeComponent {
   faqs: FaqItem[] = [
     {
       question: 'How do I request a ride on ZepGo?',
-      answer: 'Enter your pickup and dropoff locations in the Request a ride card above, then click See prices to compare Bike, Auto, Sedan, and SUV options before confirming.',
+      answer: 'Enter your pickup and dropoff locations in the Request a ride form, then click See prices to compare Sedan, SUV, Reserve, Intercity, and Driver options before confirming.',
       open: true
     },
     {
-      question: 'What vehicle categories does ZepGo offer?',
-      answer: 'ZepGo offers four core ride categories: SUV (up to 6 seats), Sedan (up to 4 seats), Bike (1 rider with helmet), and Auto (up to 3 seats).',
+      question: 'What services does ZepGo offer?',
+      answer: 'ZepGo focuses on five core mobility options: SUV (up to 6 seats), Sedan (up to 4 seats), Reserve (scheduled rides up to 90 days ahead), Intercity (city-to-city travel), and Driver (hire a verified chauffeur for your own car).',
       open: false
     },
     {
-      question: 'How are fare estimates calculated in this prototype?',
-      answer: 'Day 1–2 displays representative distance and fare estimates in demo mode across Bike, Auto, Sedan, and SUV. Live map routing and booking flow are scheduled for Day 3.',
+      question: 'How does ZepGo Reserve work?',
+      answer: 'Choose Schedule for later or select Reserve to book up to 90 days in advance with 15 minutes of included pickup wait time and free cancellation up to 60 minutes ahead.',
       open: false
     },
     {
-      question: 'How can I drive and earn with ZepGo?',
-      answer: 'Visit the Drive page from the top bar to review flexible scheduling, earnings tracking, safety support, and driver onboarding details.',
+      question: 'Can I hire a personal driver for my own vehicle?',
+      answer: 'Yes. Select ZepGo Driver to book a background-verified chauffeur for hourly city errands or outstation trips in your own car, or visit Drive with ZepGo to partner as a driver.',
       open: false
     },
     {
@@ -177,13 +136,19 @@ export class RideHomeComponent {
     }
   ];
 
+  ngOnInit(): void {
+    this.bookingService.savedLocations$.subscribe((locs) => {
+      this.savedLocations = locs;
+    });
+  }
+
   private getDefaultDate(): string {
     const tomorrow = new Date(Date.now() + 86400000);
     return tomorrow.toISOString().split('T')[0];
   }
 
   get currentSuggestions(): string[] {
-    return this.cityLandmarks[this.selectedCity] || this.cityLandmarks['Ahmedabad, IN'];
+    return this.bookingService.getLandmarksForCity(this.selectedCity).map((l) => l.name);
   }
 
   selectCity(city: string): void {
@@ -226,33 +191,51 @@ export class RideHomeComponent {
     }
 
     this.formError = '';
-    const seed = Math.max(4, ((pickup.length + dropoff.length) % 16) + 5);
-    this.estimatedDistanceKm = Number((seed * 1.15).toFixed(1));
-    this.estimatedDurationMin = Math.round(this.estimatedDistanceKm * 2.2 + 4);
-
-    this.fareOptions = [
-      { name: 'Bike', eta: '3 min away', seats: '1 seat', price: Math.round(25 + this.estimatedDistanceKm * 7) },
-      { name: 'Auto', eta: '4 min away', seats: '3 seats', price: Math.round(35 + this.estimatedDistanceKm * 11) },
-      { name: 'Sedan', eta: '5 min away', seats: '4 seats', price: Math.round(65 + this.estimatedDistanceKm * 17), tag: 'Popular' },
-      { name: 'SUV', eta: '6 min away', seats: '6 seats', price: Math.round(95 + this.estimatedDistanceKm * 22), tag: 'Group / XL' }
-    ];
+    const metrics = this.bookingService.calculateRouteMetrics(this.selectedCity, pickup, dropoff);
+    this.estimatedDistanceKm = metrics.distanceKm;
+    this.estimatedDurationMin = metrics.etaMin;
+    const { quotes } = this.bookingService.calculateVehicleQuotes(this.estimatedDistanceKm);
+    this.fareOptions = quotes.map((q) => ({
+      name: q.category,
+      eta: `${q.etaMin} min`,
+      seats: q.seats,
+      price: q.totalFare,
+      tag: q.category === 'Sedan' ? 'Popular' : q.category === 'Reserve' ? 'Book ahead' : undefined
+    }));
     this.showFarePreview = true;
+  }
+
+  continueToBooking(): void {
+    this.bookingService.setDraftRoute({
+      city: this.selectedCity,
+      pickup: this.pickupLocation.trim() || this.currentSuggestions[0],
+      dropoff: this.dropoffLocation.trim() || this.currentSuggestions[1],
+      vehicle: this.selectedVehicle
+    });
+    this.router.navigate(['/rider']);
+  }
+
+  mobileQuickGo(dropoff?: string, vehicleOverride?: VehicleCategory): void {
+    const vehicle: VehicleCategory =
+      vehicleOverride ||
+      (this.mobileTab === 'Reserve'
+        ? 'Reserve'
+        : this.mobileTab === 'Intercity'
+          ? 'Intercity'
+          : this.mobileTab === 'Driver'
+            ? 'Driver'
+            : 'Sedan');
+
+    this.bookingService.setDraftRoute({
+      city: this.selectedCity,
+      pickup: this.currentSuggestions[0] || `City Center, ${this.selectedCity}`,
+      dropoff: (dropoff || this.mobileWhereTo || this.currentSuggestions[1] || '').trim(),
+      vehicle
+    });
+    this.router.navigate(['/rider']);
   }
 
   toggleFaq(index: number): void {
     this.faqs[index].open = !this.faqs[index].open;
-  }
-
-  continueToBooking(): void {
-    const vehicle = (['SUV', 'Sedan', 'Bike', 'Auto'].includes(this.selectedVehicle)
-      ? this.selectedVehicle
-      : 'Sedan') as VehicleCategory;
-    this.bookingService.setDraftRoute({
-      city: this.selectedCity,
-      pickup: this.pickupLocation.trim(),
-      dropoff: this.dropoffLocation.trim(),
-      vehicle
-    });
-    this.router.navigate(['/rider']);
   }
 }

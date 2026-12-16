@@ -24,7 +24,7 @@ import { SubnavComponent, SubnavLink } from '../../shared/subnav/subnav.componen
             <input
               type="search"
               [(ngModel)]="searchQuery"
-              placeholder="Search help topics (e.g. fare, SUV, sedan, bike, auto)..."
+              placeholder="Search help topics (e.g. fare, SUV, sedan, reserve, intercity, driver)..."
               aria-label="Search help topics"
               style="width: 100%; height: 48px; padding: 0 16px; border-radius: 10px; border: 1.5px solid #d4d4d4; background: #f6f6f6; font-size: 15px;"
             />
@@ -55,13 +55,13 @@ export class HelpPageComponent {
   readonly topics = [
     {
       title: 'Riders & Trip Booking',
-      description: 'How to request a ride, select SUV, Sedan, Bike, or Auto, and check upfront fare estimates.',
-      route: '/'
+      description: 'How to request a ride, select SUV, Sedan, Reserve, Intercity, or Driver, and check upfront fares.',
+      route: '/rider'
     },
     {
-      title: 'Airport & Intercity Rides',
-      description: 'Comfortable Sedan and SUV pickups for airport terminals and highway trips.',
-      route: '/travel'
+      title: 'Reserve & Intercity Rides',
+      description: 'Schedule pickups up to 90 days ahead with free 60-min cancellation and highway travel.',
+      route: '/services/reserve'
     },
     {
       title: 'Driving & Payouts',
