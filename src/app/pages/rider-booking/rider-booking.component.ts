@@ -1,10 +1,12 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { SubnavComponent, SubnavLink } from '../../shared/subnav/subnav.component';
 import { AuthService } from '../../shared/services/auth.service';
 import { RiderBookingService } from '../../shared/services/rider-booking.service';
+import { RealtimeService } from '../../shared/services/realtime.service';
 import {
   CityLandmark,
   PaymentMethod,
@@ -22,15 +24,16 @@ import {
   templateUrl: './rider-booking.component.html',
   styleUrls: ['./rider-booking.component.css']
 })
-export class RiderBookingComponent implements OnInit {
+export class RiderBookingComponent implements OnInit, OnDestroy {
   readonly auth = inject(AuthService);
   private readonly bookingService = inject(RiderBookingService);
+  private readonly realtime = inject(RealtimeService);
 
   readonly subnavLinks: SubnavLink[] = [
     { label: 'Book a ride', route: '/rider' },
+    { label: 'Driver Portal', route: '/driver' },
     { label: 'Trip History', route: '/trips' },
-    { label: 'Saved Locations', route: '/profile', fragment: 'saved' },
-    { label: 'Ride Options', route: '/services' }
+    { label: 'Saved Locations', route: '/profile', fragment: 'saved' }
   ];
 
   readonly cities = this.bookingService.cities;
@@ -54,12 +57,15 @@ export class RiderBookingComponent implements OnInit {
   quotes: VehicleFareQuote[] = [];
   selectedVehicle: VehicleCategory = 'Sedan';
   selectedPayment: PaymentMethod = 'UPI (Demo)';
+  autoMatchDriver = false;
   promoInput = '';
   appliedPromo = '';
   promoMessage = '';
   promoIsError = false;
 
   routeError = '';
+  bookingError = '';
+  isSubmitting = false;
   step: 'route' | 'confirm' | 'active' = 'route';
 
   activeRide: RideBookingRecord | null = null;
@@ -70,20 +76,32 @@ export class RiderBookingComponent implements OnInit {
   ratingComment = '';
   ratingSubmitted = false;
 
-  ngOnInit(): void {
-    this.bookingService.savedLocations$.subscribe((locs) => {
-      this.savedLocations = locs;
-    });
+  private subs: Subscription[] = [];
 
-    const draft = this.bookingService.draftRoute$;
-    draft.subscribe((d) => {
-      this.selectedCity = d.city;
-      this.pickupQuery = d.pickup;
-      this.dropoffQuery = d.dropoff;
-      this.selectedVehicle = d.vehicle;
-      this.refreshCityLandmarks();
-      this.recalculateRoute();
-    });
+  ngOnInit(): void {
+    this.realtime.connect();
+
+    this.subs.push(
+      this.bookingService.savedLocations$.subscribe((locs) => {
+        this.savedLocations = locs;
+      }),
+      this.bookingService.draftRoute$.subscribe((d) => {
+        if (this.step !== 'active') {
+          this.selectedCity = d.city;
+          this.pickupQuery = d.pickup;
+          this.dropoffQuery = d.dropoff;
+          this.selectedVehicle = d.vehicle;
+          this.refreshCityLandmarks();
+          this.recalculateRoute();
+        }
+      }),
+      this.bookingService.trips$.subscribe((trips) => {
+        if (this.activeRide) {
+          const updated = trips.find((t) => t.id === this.activeRide?.id);
+          if (updated) this.activeRide = updated;
+        }
+      })
+    );
 
     const ongoing = this.bookingService.activeRide;
     if (ongoing) {
@@ -94,8 +112,13 @@ export class RiderBookingComponent implements OnInit {
       this.selectedVehicle = ongoing.vehicle;
       this.refreshCityLandmarks();
       this.recalculateRoute();
+      this.realtime.subscribeToRide(ongoing.id);
       this.step = 'active';
     }
+  }
+
+  ngOnDestroy(): void {
+    this.subs.forEach((s) => s.unsubscribe());
   }
 
   get filteredLandmarks(): CityLandmark[] {
@@ -121,16 +144,11 @@ export class RiderBookingComponent implements OnInit {
     return `M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}`;
   }
 
-  get routeMidpoint(): { x: number; y: number } {
-    if (!this.pickupPin || !this.dropoffPin) return { x: 50, y: 50 };
-    return {
-      x: (this.pickupPin.mapX + this.dropoffPin.mapX) / 2,
-      y: Math.max(12, Math.min(88, (this.pickupPin.mapY + this.dropoffPin.mapY) / 2 - 8))
-    };
-  }
-
   get driverMapPos(): { x: number; y: number } {
     if (!this.pickupPin || !this.dropoffPin || !this.activeRide) return { x: 50, y: 50 };
+    if (this.activeRide.driverX !== undefined && this.activeRide.driverY !== undefined) {
+      return { x: this.activeRide.driverX, y: this.activeRide.driverY };
+    }
     const status = this.activeRide.status;
     if (status === 'accepted') {
       return {
@@ -224,8 +242,8 @@ export class RiderBookingComponent implements OnInit {
     this.updateQuotes();
   }
 
-  applyPromo(): void {
-    const result = this.bookingService.calculateVehicleQuotes(this.distanceKm, this.promoInput);
+  async applyPromo(): Promise<void> {
+    const result = await this.bookingService.fetchServerFareQuotes(this.distanceKm, this.promoInput);
     this.quotes = result.quotes;
     this.promoMessage = result.promoMessage;
     this.promoIsError = !result.promoValid && !!this.promoInput.trim();
@@ -240,28 +258,46 @@ export class RiderBookingComponent implements OnInit {
   proceedToConfirm(): void {
     this.recalculateRoute();
     if (this.routeError || !this.selectedQuote) return;
+    this.bookingError = '';
     this.step = 'confirm';
   }
 
-  confirmBooking(autoDemoLogin = false): void {
-    if (autoDemoLogin && !this.auth.isLoggedIn) {
-      this.auth.loginWithTestAccount('rider');
+  async confirmBooking(autoDemoLogin = false): Promise<void> {
+    if (autoDemoLogin && (!this.auth.isLoggedIn || this.auth.currentUser?.role === 'driver')) {
+      await this.auth.loginWithTestAccount('rider');
     }
     const quote = this.selectedQuote;
-    if (!quote || this.routeError) return;
+    if (!quote || this.routeError || this.isSubmitting) return;
 
-    this.activeRide = this.bookingService.createBooking({
+    this.isSubmitting = true;
+    this.bookingError = '';
+
+    const res = await this.bookingService.createBooking({
       city: this.selectedCity,
       pickup: this.pickupQuery.trim(),
       dropoff: this.dropoffQuery.trim(),
+      pickupX: this.pickupPin.mapX,
+      pickupY: this.pickupPin.mapY,
+      dropoffX: this.dropoffPin.mapX,
+      dropoffY: this.dropoffPin.mapY,
       distanceKm: this.distanceKm,
       etaMin: this.etaMin,
       vehicle: this.selectedVehicle,
       fareTotal: quote.totalFare,
       discountApplied: quote.discount,
       paymentMethod: this.selectedPayment,
-      promoCode: this.appliedPromo || undefined
+      promoCode: this.appliedPromo || undefined,
+      autoMatch: this.autoMatchDriver
     });
+
+    this.isSubmitting = false;
+
+    if (!res.ok || !res.ride) {
+      this.bookingError = res.error || 'Could not create ride booking.';
+      return;
+    }
+
+    this.activeRide = res.ride;
     this.ratingStars = 5;
     this.selectedTags = ['On-time pickup'];
     this.ratingComment = '';
@@ -270,18 +306,32 @@ export class RiderBookingComponent implements OnInit {
     this.step = 'active';
   }
 
-  advanceDemoStatus(): void {
+  async advanceDemoStatus(): Promise<void> {
     if (!this.activeRide) return;
-    const order: RideLifecycleStatus[] = ['accepted', 'arrived', 'in_progress', 'completed'];
+    const order: RideLifecycleStatus[] = ['requested', 'accepted', 'arrived', 'in_progress', 'completed'];
     const idx = order.indexOf(this.activeRide.status);
     if (idx >= 0 && idx < order.length - 1) {
-      this.activeRide = this.bookingService.updateBookingStatus(this.activeRide.id, order[idx + 1]);
+      const next = order[idx + 1];
+      const res = await this.bookingService.updateBookingStatus(this.activeRide.id, next, {
+        demoAdvance: true,
+        tripPin: next === 'in_progress' ? this.activeRide.tripPin : undefined
+      });
+      if (res.ok && res.ride) {
+        this.activeRide = res.ride;
+      } else if (res.error) {
+        this.bookingError = res.error;
+      }
     }
   }
 
-  cancelActiveRide(): void {
+  async cancelActiveRide(): Promise<void> {
     if (!this.activeRide) return;
-    this.activeRide = this.bookingService.updateBookingStatus(this.activeRide.id, 'cancelled');
+    const res = await this.bookingService.updateBookingStatus(this.activeRide.id, 'cancelled', {
+      demoAdvance: true
+    });
+    if (res.ok && res.ride) {
+      this.activeRide = res.ride;
+    }
     this.cancelConfirmOpen = false;
   }
 
@@ -293,14 +343,15 @@ export class RiderBookingComponent implements OnInit {
     }
   }
 
-  submitRating(): void {
+  async submitRating(): Promise<void> {
     if (!this.activeRide) return;
-    this.bookingService.rateBooking(this.activeRide.id, this.ratingStars, this.selectedTags, this.ratingComment);
+    await this.bookingService.rateBooking(this.activeRide.id, this.ratingStars, this.selectedTags, this.ratingComment);
     this.ratingSubmitted = true;
   }
 
   startNewRide(): void {
     this.activeRide = null;
+    this.bookingError = '';
     this.step = 'route';
     this.recalculateRoute();
   }

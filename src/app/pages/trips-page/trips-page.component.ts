@@ -209,8 +209,8 @@ export class TripsPageComponent implements OnInit {
     return this.trips.filter((t) => t.status === this.filter);
   }
 
-  quickRate(id: string, stars: number): void {
-    this.booking.rateBooking(id, stars, ['Quick rating'], '');
+  async quickRate(id: string, stars: number): Promise<void> {
+    await this.booking.rateBooking(id, stars, ['Quick rating'], '');
   }
 
   bookAgain(trip: RideBookingRecord): void {

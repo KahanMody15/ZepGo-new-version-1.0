@@ -46,6 +46,13 @@ export interface RideBookingRecord {
   city: string;
   pickup: string;
   dropoff: string;
+  pickupX?: number;
+  pickupY?: number;
+  dropoffX?: number;
+  dropoffY?: number;
+  driverX?: number;
+  driverY?: number;
+  progressPct?: number;
   distanceKm: number;
   etaMin: number;
   vehicle: VehicleCategory;

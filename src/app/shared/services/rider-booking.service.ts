@@ -1,5 +1,8 @@
-import { Injectable } from '@angular/core';
-import { BehaviorSubject } from 'rxjs';
+import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { BehaviorSubject, firstValueFrom } from 'rxjs';
+import { AuthService } from './auth.service';
+import { RealtimeService } from './realtime.service';
 import {
   CityLandmark,
   PaymentMethod,
@@ -15,6 +18,10 @@ const SAVED_KEY = 'zepgo_saved_locations_v2';
 
 @Injectable({ providedIn: 'root' })
 export class RiderBookingService {
+  private readonly http = inject(HttpClient);
+  private readonly auth = inject(AuthService);
+  private readonly realtime = inject(RealtimeService);
+
   readonly cities = [
     'Ahmedabad, IN',
     'Surat, IN',
@@ -73,6 +80,31 @@ export class RiderBookingService {
     vehicle: 'Sedan'
   });
   readonly draftRoute$ = this.draftRouteSubject.asObservable();
+
+  constructor() {
+    this.realtime.connect();
+    this.realtime.rideUpdated$.subscribe((ride) => this.upsertLocalRide(ride));
+    this.realtime.rideGps$.subscribe((ride) => this.upsertLocalRide(ride));
+    this.auth.user$.subscribe((u) => {
+      if (u && this.auth.token) {
+        void this.syncFromApi();
+      }
+    });
+  }
+
+  async syncFromApi(): Promise<void> {
+    if (!this.auth.token) return;
+    try {
+      const [ridesRes, locRes] = await Promise.all([
+        firstValueFrom(this.http.get<{ rides: RideBookingRecord[] }>('/api/rides', { headers: this.auth.authHeaders() })),
+        firstValueFrom(this.http.get<{ locations: SavedLocation[] }>('/api/saved-locations', { headers: this.auth.authHeaders() }))
+      ]);
+      if (ridesRes?.rides) this.persistTrips(ridesRes.rides);
+      if (locRes?.locations) this.persistSaved(locRes.locations);
+    } catch {
+      // Keep local fallback if API server is offline
+    }
+  }
 
   setDraftRoute(draft: Partial<{ city: string; pickup: string; dropoff: string; vehicle: VehicleCategory }>): void {
     this.draftRouteSubject.next({ ...this.draftRouteSubject.value, ...draft });
@@ -172,10 +204,31 @@ export class RiderBookingService {
     return { quotes, promoValid, promoMessage };
   }
 
-  createBooking(payload: {
+  async fetchServerFareQuotes(distanceKm: number, promoCode = ''): Promise<{
+    quotes: VehicleFareQuote[];
+    promoValid: boolean;
+    promoMessage: string;
+  }> {
+    try {
+      return await firstValueFrom(
+        this.http.post<{ quotes: VehicleFareQuote[]; promoValid: boolean; promoMessage: string }>('/api/fares/estimate', {
+          distanceKm,
+          promoCode
+        })
+      );
+    } catch {
+      return this.calculateVehicleQuotes(distanceKm, promoCode);
+    }
+  }
+
+  async createBooking(payload: {
     city: string;
     pickup: string;
     dropoff: string;
+    pickupX?: number;
+    pickupY?: number;
+    dropoffX?: number;
+    dropoffY?: number;
     distanceKm: number;
     etaMin: number;
     vehicle: VehicleCategory;
@@ -183,7 +236,30 @@ export class RiderBookingService {
     discountApplied: number;
     paymentMethod: PaymentMethod;
     promoCode?: string;
-  }): RideBookingRecord {
+    autoMatch?: boolean;
+  }): Promise<{ ok: boolean; ride?: RideBookingRecord; error?: string }> {
+    if (this.auth.token) {
+      try {
+        const res = await firstValueFrom(
+          this.http.post<{ ride: RideBookingRecord }>(
+            '/api/rides',
+            {
+              ...payload,
+              idempotencyKey: `idem_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`
+            },
+            { headers: this.auth.authHeaders() }
+          )
+        );
+        this.upsertLocalRide(res.ride);
+        this.realtime.subscribeToRide(res.ride.id);
+        return { ok: true, ride: res.ride };
+      } catch (err: any) {
+        if (err?.status >= 400 && err?.status < 500) {
+          return { ok: false, error: err?.error?.error || 'Could not create booking.' };
+        }
+      }
+    }
+
     const driversByVehicle: Record<VehicleCategory, { name: string; model: string; plate: string; rating: number }> = {
       Sedan: { name: 'Karan Mehta', model: 'Tata Tigor EV', plate: 'GJ-01-ZS-7824', rating: 4.9 },
       SUV: { name: 'Vikram Jadeja', model: 'BYD eMAX 7 SUV', plate: 'GJ-01-ZX-9031', rating: 4.95 },
@@ -193,11 +269,19 @@ export class RiderBookingService {
     };
 
     const driver = driversByVehicle[payload.vehicle];
+    const matched = payload.autoMatch !== false;
     const booking: RideBookingRecord = {
       id: `ZG-${Math.floor(100000 + Math.random() * 899999)}`,
       city: payload.city,
       pickup: payload.pickup,
       dropoff: payload.dropoff,
+      pickupX: payload.pickupX ?? 34,
+      pickupY: payload.pickupY ?? 54,
+      dropoffX: payload.dropoffX ?? 78,
+      dropoffY: payload.dropoffY ?? 22,
+      driverX: matched ? Math.max(12, (payload.pickupX ?? 34) - 8) : payload.pickupX ?? 34,
+      driverY: matched ? Math.max(12, (payload.pickupY ?? 54) - 8) : payload.pickupY ?? 54,
+      progressPct: 0,
       distanceKm: payload.distanceKm,
       etaMin: payload.etaMin,
       vehicle: payload.vehicle,
@@ -205,27 +289,64 @@ export class RiderBookingService {
       paymentMethod: payload.paymentMethod,
       promoCode: payload.promoCode || undefined,
       discountApplied: payload.discountApplied,
-      status: 'accepted',
+      status: matched ? 'accepted' : 'requested',
       tripPin: String(Math.floor(1000 + Math.random() * 9000)),
-      driverName: driver.name,
+      driverName: matched ? driver.name : 'Searching nearby drivers...',
       driverRating: driver.rating,
       vehicleModel: driver.model,
       vehiclePlate: driver.plate,
       createdAt: new Date().toISOString()
     };
 
-    const updated = [booking, ...this.tripsSubject.value];
-    this.persistTrips(updated);
-    return booking;
+    this.upsertLocalRide(booking);
+    return { ok: true, ride: booking };
   }
 
-  updateBookingStatus(bookingId: string, status: RideLifecycleStatus): RideBookingRecord | null {
+  async updateBookingStatus(
+    bookingId: string,
+    status: RideLifecycleStatus,
+    options?: { demoAdvance?: boolean; tripPin?: string }
+  ): Promise<{ ok: boolean; ride?: RideBookingRecord | null; error?: string }> {
+    if (this.auth.token) {
+      try {
+        const res = await firstValueFrom(
+          this.http.patch<{ ride: RideBookingRecord }>(
+            `/api/rides/${bookingId}/status`,
+            { status, demoAdvance: options?.demoAdvance ?? true, tripPin: options?.tripPin },
+            { headers: this.auth.authHeaders() }
+          )
+        );
+        this.upsertLocalRide(res.ride);
+        return { ok: true, ride: res.ride };
+      } catch (err: any) {
+        if (err?.status >= 400 && err?.status < 500) {
+          return { ok: false, error: err?.error?.error || 'Status update rejected.' };
+        }
+      }
+    }
+
     const list = this.tripsSubject.value.map((t) => (t.id === bookingId ? { ...t, status } : t));
     this.persistTrips(list);
-    return list.find((t) => t.id === bookingId) || null;
+    return { ok: true, ride: list.find((t) => t.id === bookingId) || null };
   }
 
-  rateBooking(bookingId: string, stars: number, tags: string[], comment: string): void {
+  async rateBooking(bookingId: string, stars: number, tags: string[], comment: string): Promise<void> {
+    if (this.auth.token) {
+      try {
+        const res = await firstValueFrom(
+          this.http.post<{ ride: RideBookingRecord }>(
+            `/api/rides/${bookingId}/rating`,
+            { stars, tags, comment },
+            { headers: this.auth.authHeaders() }
+          )
+        );
+        this.upsertLocalRide(res.ride);
+        return;
+      } catch {
+        // Fallback locally
+      }
+    }
+
     const list = this.tripsSubject.value.map((t) =>
       t.id === bookingId
         ? { ...t, ratingStars: stars, ratingTags: tags, ratingComment: comment.trim() }
@@ -234,19 +355,41 @@ export class RiderBookingService {
     this.persistTrips(list);
   }
 
-  addSavedLocation(loc: Omit<SavedLocation, 'id'>): { ok: boolean; error?: string } {
+  async addSavedLocation(loc: Omit<SavedLocation, 'id'>): Promise<{ ok: boolean; error?: string }> {
     if (!loc.label.trim() || !loc.address.trim()) {
       return { ok: false, error: 'Please enter both a label and an address.' };
     }
+
+    if (this.auth.token) {
+      try {
+        const res = await firstValueFrom(
+          this.http.post<{ location: SavedLocation }>('/api/saved-locations', loc, { headers: this.auth.authHeaders() })
+        );
+        this.persistSaved([res.location, ...this.savedSubject.value]);
+        return { ok: true };
+      } catch (err: any) {
+        if (err?.status >= 400 && err?.status < 500) {
+          return { ok: false, error: err?.error?.error || 'Unable to save location.' };
+        }
+      }
+    }
+
     const item: SavedLocation = { ...loc, id: `loc_${Date.now()}` };
-    const updated = [item, ...this.savedSubject.value];
-    this.persistSaved(updated);
+    this.persistSaved([item, ...this.savedSubject.value]);
     return { ok: true };
   }
 
-  removeSavedLocation(id: string): void {
-    const updated = this.savedSubject.value.filter((l) => l.id !== id);
-    this.persistSaved(updated);
+  async removeSavedLocation(id: string): Promise<void> {
+    if (this.auth.token) {
+      try {
+        await firstValueFrom(
+          this.http.delete(`/api/saved-locations/${id}`, { headers: this.auth.authHeaders() })
+        );
+      } catch {
+        // Continue local removal
+      }
+    }
+    this.persistSaved(this.savedSubject.value.filter((l) => l.id !== id));
   }
 
   get activeRide(): RideBookingRecord | null {
@@ -259,6 +402,14 @@ export class RiderBookingService {
 
   get tripsSnapshot(): RideBookingRecord[] {
     return this.tripsSubject.value;
+  }
+
+  private upsertLocalRide(ride: RideBookingRecord): void {
+    const exists = this.tripsSubject.value.some((t) => t.id === ride.id);
+    const next = exists
+      ? this.tripsSubject.value.map((t) => (t.id === ride.id ? ride : t))
+      : [ride, ...this.tripsSubject.value];
+    this.persistTrips(next);
   }
 
   private persistTrips(trips: RideBookingRecord[]): void {

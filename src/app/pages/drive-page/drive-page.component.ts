@@ -21,9 +21,9 @@ import { SubnavComponent, SubnavLink } from '../../shared/subnav/subnav.componen
                 Earn on your own schedule while helping people get where they need to go. Drive your own vehicle or connect with a verified fleet partner.
               </p>
               <div class="zg-split-hero-actions">
-                <a routerLink="/signup" class="zg-btn zg-btn-primary">Get started</a>
+                <a routerLink="/driver" class="zg-btn zg-btn-primary">Open Driver Dashboard</a>
                 <p class="zg-auth-hint">
-                  Already have an account? <a routerLink="/login">Log in</a>
+                  Need a test account? <a routerLink="/login">Log in</a> or <a routerLink="/signup">Sign up</a>
                 </p>
               </div>
             </div>
@@ -90,7 +90,7 @@ import { SubnavComponent, SubnavLink } from '../../shared/subnav/subnav.componen
 export class DrivePageComponent {
   readonly subnavLinks: SubnavLink[] = [
     { label: 'Why drive with us', route: '/drive', fragment: 'benefits' },
-    { label: 'Sign up to drive', route: '/signup' },
+    { label: 'Driver Dashboard', route: '/driver' },
     { label: 'Driver login', route: '/login' },
     { label: 'Help Center', route: '/help' }
   ];

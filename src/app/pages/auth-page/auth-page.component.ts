@@ -277,16 +277,16 @@ export class AuthPageComponent implements OnInit {
     });
   }
 
-  useDemoRider(): void {
-    this.auth.loginWithTestAccount('rider');
+  async useDemoRider(): Promise<void> {
+    await this.auth.loginWithTestAccount('rider');
     this.router.navigate(['/rider']);
   }
 
-  submit(): void {
+  async submit(): Promise<void> {
     const result =
       this.mode === 'login'
-        ? this.auth.login(this.identifier, this.password, this.role)
-        : this.auth.register({
+        ? await this.auth.login(this.identifier, this.password, this.role)
+        : await this.auth.register({
             fullName: this.fullName,
             identifier: this.identifier,
             password: this.password,
@@ -299,6 +299,6 @@ export class AuthPageComponent implements OnInit {
       return;
     }
     this.errorMessage = '';
-    this.router.navigate(['/rider']);
+    this.router.navigate([result.user?.role === 'driver' ? '/driver' : '/rider']);
   }
 }

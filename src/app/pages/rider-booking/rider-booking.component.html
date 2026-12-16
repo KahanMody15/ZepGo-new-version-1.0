@@ -196,9 +196,16 @@
             </div>
           </div>
 
+          <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; margin-bottom: 14px; cursor: pointer;">
+            <input type="checkbox" [(ngModel)]="autoMatchDriver" />
+            <span>Auto-assign nearest available driver immediately (uncheck to accept from Driver Dashboard)</span>
+          </label>
+
+          <p class="zg-error-msg" *ngIf="bookingError">{{ bookingError }}</p>
+
           <div class="zg-confirm-actions">
-            <button type="button" class="zg-btn zg-btn-primary zg-full-btn" (click)="confirmBooking(true)">
-              Confirm {{ selectedVehicle }} Ride (&#8377;{{ selectedQuote?.totalFare }})
+            <button type="button" class="zg-btn zg-btn-primary zg-full-btn" [disabled]="isSubmitting" (click)="confirmBooking(true)">
+              {{ isSubmitting ? 'Booking...' : 'Confirm ' + selectedVehicle + ' Ride (₹' + (selectedQuote?.totalFare || 0) + ')' }}
             </button>
           </div>
         </ng-container>
@@ -209,9 +216,10 @@
             <div>
               <span class="zg-status-pill" [class.cancelled]="ride.status === 'cancelled'" [class.done]="ride.status === 'completed'">
                 {{
+                  ride.status === 'requested' ? 'Waiting for driver acceptance' :
                   ride.status === 'accepted' ? 'Driver assigned' :
                   ride.status === 'arrived' ? 'Driver arrived at pickup' :
-                  ride.status === 'in_progress' ? 'Trip in progress' :
+                  ride.status === 'in_progress' ? 'Trip in progress (' + (ride.progressPct || 55) + '%)' :
                   ride.status === 'completed' ? 'Trip completed' :
                   'Ride cancelled'
                 }}

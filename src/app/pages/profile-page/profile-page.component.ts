@@ -370,12 +370,12 @@ export class ProfilePageComponent implements OnInit {
     });
   }
 
-  demoSignIn(): void {
-    this.auth.loginWithTestAccount('rider');
+  async demoSignIn(): Promise<void> {
+    await this.auth.loginWithTestAccount('rider');
   }
 
-  saveProfile(): void {
-    const res = this.auth.updateProfile({
+  async saveProfile(): Promise<void> {
+    const res = await this.auth.updateProfile({
       fullName: this.editName,
       phone: this.editPhone,
       city: this.editCity,
@@ -390,8 +390,8 @@ export class ProfilePageComponent implements OnInit {
     this.profileSaved = true;
   }
 
-  addLocation(): void {
-    const res = this.booking.addSavedLocation({
+  async addLocation(): Promise<void> {
+    const res = await this.booking.addSavedLocation({
       label: this.newLabel,
       address: this.newAddress,
       city: this.editCity,
@@ -406,8 +406,8 @@ export class ProfilePageComponent implements OnInit {
     this.newAddress = '';
   }
 
-  removeLocation(id: string): void {
-    this.booking.removeSavedLocation(id);
+  async removeLocation(id: string): Promise<void> {
+    await this.booking.removeSavedLocation(id);
   }
 
   useAsPickup(loc: SavedLocation): void {
