@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { SubnavComponent, SubnavLink } from '../../shared/subnav/subnav.component';
 import { AuthService, DemoUser } from '../../shared/services/auth.service';
-import { RiderBookingService } from '../../shared/services/rider-booking.service';
+import { PrivacyPreferences, RiderBookingService } from '../../shared/services/rider-booking.service';
 import { SavedLocation, VehicleCategory } from '../../shared/services/rider-booking.types';
 
 @Component({
@@ -110,6 +110,45 @@ import { SavedLocation, VehicleCategory } from '../../shared/services/rider-book
               </form>
             </section>
           </div>
+
+          <!-- Day 6: Privacy Controls & Account Deletion Request -->
+          <section class="zg-profile-card" style="margin-top: 24px;" *ngIf="privacyPrefs as prefs">
+            <div class="zg-saved-head">
+              <div>
+                <h2>Privacy Controls &amp; Account Deletion (Prototype)</h2>
+                <p>Manage how your demo account shares location, notifications, and analytics preferences.</p>
+              </div>
+              <a routerLink="/privacy" class="zg-link-underline">Read Privacy Policy (Draft)</a>
+            </div>
+
+            <div class="zg-privacy-toggles">
+              <label class="zg-toggle-row">
+                <input type="checkbox" [(ngModel)]="prefs.shareLiveLocation" (ngModelChange)="savePrivacy()" />
+                <span>Share live trip position with assigned driver during active rides</span>
+              </label>
+              <label class="zg-toggle-row">
+                <input type="checkbox" [(ngModel)]="prefs.promotionalUpdates" (ngModelChange)="savePrivacy()" />
+                <span>Receive promotional fare offers &amp; service updates</span>
+              </label>
+              <label class="zg-toggle-row">
+                <input type="checkbox" [(ngModel)]="prefs.usageAnalytics" (ngModelChange)="savePrivacy()" />
+                <span>Allow anonymized prototype usage diagnostics</span>
+              </label>
+            </div>
+            <p class="zg-ok" *ngIf="privacySavedMsg">{{ privacySavedMsg }}</p>
+
+            <div class="zg-delete-box">
+              <strong>Request Account Deletion</strong>
+              <p>Submit a prototype deletion request logged in the Admin privacy review queue.</p>
+              <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+                <input type="text" [(ngModel)]="deletionReason" placeholder="Optional reason..." style="flex: 1; min-width: 220px; height: 40px; padding: 0 12px; border-radius: 8px; border: 1px solid #fecaca;" />
+                <button type="button" class="zg-btn zg-btn-dark" (click)="submitDeletionRequest()">
+                  Request Account Deletion
+                </button>
+              </div>
+              <p class="zg-ok" *ngIf="deletionMsg" style="margin-top: 8px;">{{ deletionMsg }}</p>
+            </div>
+          </section>
         </ng-container>
 
         <ng-template #loggedOutView>
@@ -302,6 +341,31 @@ import { SavedLocation, VehicleCategory } from '../../shared/services/rider-book
       color: var(--zg-green-active);
       font-weight: 600;
     }
+    .zg-privacy-toggles {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .zg-toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .zg-delete-box {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 12px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+    }
+    .zg-delete-box p {
+      margin: 4px 0 10px;
+      font-size: 13px;
+      color: #7f1d1d;
+    }
     .zg-empty-auth {
       max-width: 540px;
       margin: 32px auto;
@@ -355,6 +419,11 @@ export class ProfilePageComponent implements OnInit {
   newTag: 'Home' | 'Work' | 'Favorite' = 'Favorite';
   locError = '';
 
+  privacyPrefs: PrivacyPreferences | null = null;
+  privacySavedMsg = '';
+  deletionReason = '';
+  deletionMsg = '';
+
   ngOnInit(): void {
     this.auth.user$.subscribe((u) => {
       this.user = u;
@@ -363,11 +432,33 @@ export class ProfilePageComponent implements OnInit {
         this.editPhone = u.phone;
         this.editCity = u.city;
         this.editVehicle = u.preferredVehicle;
+        void this.loadPrivacy();
+      } else {
+        this.privacyPrefs = null;
       }
     });
     this.booking.savedLocations$.subscribe((locs) => {
       this.savedLocations = locs;
     });
+  }
+
+  async loadPrivacy(): Promise<void> {
+    this.privacyPrefs = await this.booking.fetchPrivacyPreferences();
+  }
+
+  async savePrivacy(): Promise<void> {
+    if (!this.privacyPrefs) return;
+    this.privacyPrefs = await this.booking.updatePrivacyPreferences({
+      shareLiveLocation: this.privacyPrefs.shareLiveLocation,
+      promotionalUpdates: this.privacyPrefs.promotionalUpdates,
+      usageAnalytics: this.privacyPrefs.usageAnalytics
+    });
+    this.privacySavedMsg = 'Privacy preferences saved.';
+  }
+
+  async submitDeletionRequest(): Promise<void> {
+    const res = await this.booking.requestAccountDeletion(this.deletionReason || 'User requested from Profile');
+    this.deletionMsg = res.message;
   }
 
   async demoSignIn(): Promise<void> {

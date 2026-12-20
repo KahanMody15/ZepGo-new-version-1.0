@@ -16,6 +16,38 @@ import {
 const TRIPS_KEY = 'zepgo_trips_v2';
 const SAVED_KEY = 'zepgo_saved_locations_v2';
 
+export interface ReceiptPayload {
+  receiptId: string;
+  adapter: string;
+  rideId: string;
+  city: string;
+  pickup: string;
+  dropoff: string;
+  vehicle: VehicleCategory;
+  distanceKm: number;
+  discountApplied: number;
+  promoCode: string | null;
+  totalAmount: number;
+  rideStatus: RideLifecycleStatus;
+  issuedAt: string;
+  payment: {
+    id: string;
+    method: PaymentMethod;
+    status: string;
+    referenceCode: string;
+  };
+}
+
+export interface PrivacyPreferences {
+  userId: string;
+  shareLiveLocation: boolean;
+  promotionalUpdates: boolean;
+  usageAnalytics: boolean;
+  deletionRequested: boolean;
+  deletionReason: string;
+  updatedAt: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class RiderBookingService {
   private readonly http = inject(HttpClient);
@@ -237,7 +269,8 @@ export class RiderBookingService {
     paymentMethod: PaymentMethod;
     promoCode?: string;
     autoMatch?: boolean;
-  }): Promise<{ ok: boolean; ride?: RideBookingRecord; error?: string }> {
+    simulatePaymentFailure?: boolean;
+  }): Promise<{ ok: boolean; ride?: RideBookingRecord; error?: string; paymentFailed?: boolean }> {
     if (this.auth.token) {
       try {
         const res = await firstValueFrom(
@@ -254,10 +287,25 @@ export class RiderBookingService {
         this.realtime.subscribeToRide(res.ride.id);
         return { ok: true, ride: res.ride };
       } catch (err: any) {
+        if (err?.status === 402) {
+          return {
+            ok: false,
+            paymentFailed: true,
+            error: err?.error?.error || 'Sandbox payment declined. Retry or choose Cash.'
+          };
+        }
         if (err?.status >= 400 && err?.status < 500) {
           return { ok: false, error: err?.error?.error || 'Could not create booking.' };
         }
       }
+    }
+
+    if (payload.simulatePaymentFailure) {
+      return {
+        ok: false,
+        paymentFailed: true,
+        error: `${payload.paymentMethod} sandbox declined the test transaction (simulated failure). Please retry or switch to Cash.`
+      };
     }
 
     const driversByVehicle: Record<VehicleCategory, { name: string; model: string; plate: string; rating: number }> = {
@@ -270,8 +318,9 @@ export class RiderBookingService {
 
     const driver = driversByVehicle[payload.vehicle];
     const matched = payload.autoMatch !== false;
+    const rideId = `ZG-${Math.floor(100000 + Math.random() * 899999)}`;
     const booking: RideBookingRecord = {
-      id: `ZG-${Math.floor(100000 + Math.random() * 899999)}`,
+      id: rideId,
       city: payload.city,
       pickup: payload.pickup,
       dropoff: payload.dropoff,
@@ -287,6 +336,8 @@ export class RiderBookingService {
       vehicle: payload.vehicle,
       fareTotal: payload.fareTotal,
       paymentMethod: payload.paymentMethod,
+      paymentStatus: payload.paymentMethod === 'Cash' ? 'authorized' : 'paid',
+      paymentReference: `MOCK-${rideId}`,
       promoCode: payload.promoCode || undefined,
       discountApplied: payload.discountApplied,
       status: matched ? 'accepted' : 'requested',
@@ -411,6 +462,153 @@ export class RiderBookingService {
       }
     }
     this.persistSaved(this.savedSubject.value.filter((l) => l.id !== id));
+  }
+
+  async fetchReceipt(rideId: string): Promise<ReceiptPayload | null> {
+    if (this.auth.token) {
+      try {
+        const res = await firstValueFrom(
+          this.http.get<{ receipt: ReceiptPayload }>(`/api/payments/${rideId}/receipt`, {
+            headers: this.auth.authHeaders()
+          })
+        );
+        return res.receipt;
+      } catch {
+        // Fallback locally
+      }
+    }
+    const trip = this.tripsSubject.value.find((t) => t.id === rideId);
+    if (!trip) return null;
+    return {
+      receiptId: `RCPT-${trip.id}`,
+      adapter: 'ZepGo Mock Payment Adapter (No Live Charges)',
+      rideId: trip.id,
+      city: trip.city,
+      pickup: trip.pickup,
+      dropoff: trip.dropoff,
+      vehicle: trip.vehicle,
+      distanceKm: trip.distanceKm,
+      discountApplied: trip.discountApplied,
+      promoCode: trip.promoCode || null,
+      totalAmount: trip.fareTotal,
+      rideStatus: trip.status,
+      issuedAt: trip.createdAt,
+      payment: {
+        id: `pay_${trip.id}`,
+        method: trip.paymentMethod,
+        status: trip.paymentStatus || (trip.status === 'completed' ? 'paid' : 'authorized'),
+        referenceCode: trip.paymentReference || `MOCK-${trip.id}`
+      }
+    };
+  }
+
+  async submitSafetyReport(payload: {
+    rideId?: string | null;
+    reportType: 'sos_prototype' | 'safety_incident' | 'trip_share';
+    details: string;
+  }): Promise<{ ok: boolean; notice: string }> {
+    const defaultNotice = 'Prototype UI log only — live emergency dispatch (112 / police) is NOT connected.';
+    if (this.auth.token) {
+      try {
+        const res = await firstValueFrom(
+          this.http.post<{ prototypeNotice: string }>('/api/safety/report', payload, {
+            headers: this.auth.authHeaders()
+          })
+        );
+        return { ok: true, notice: res.prototypeNotice || defaultNotice };
+      } catch {
+        // Fall through
+      }
+    }
+    return { ok: true, notice: defaultNotice };
+  }
+
+  async submitSupportTicket(payload: {
+    rideId?: string | null;
+    category: string;
+    subject: string;
+    description: string;
+  }): Promise<{ ok: boolean }> {
+    if (this.auth.token) {
+      try {
+        await firstValueFrom(
+          this.http.post('/api/support/tickets', payload, { headers: this.auth.authHeaders() })
+        );
+        return { ok: true };
+      } catch {
+        // Fall through
+      }
+    }
+    return { ok: true };
+  }
+
+  async fetchPrivacyPreferences(): Promise<PrivacyPreferences> {
+    if (this.auth.token) {
+      try {
+        const res = await firstValueFrom(
+          this.http.get<{ preferences: PrivacyPreferences }>('/api/privacy/preferences', {
+            headers: this.auth.authHeaders()
+          })
+        );
+        return res.preferences;
+      } catch {
+        // Fall through
+      }
+    }
+    return {
+      userId: this.auth.currentUser?.id || 'demo_rider_1',
+      shareLiveLocation: true,
+      promotionalUpdates: false,
+      usageAnalytics: true,
+      deletionRequested: false,
+      deletionReason: '',
+      updatedAt: new Date().toISOString()
+    };
+  }
+
+  async updatePrivacyPreferences(
+    updates: Partial<Pick<PrivacyPreferences, 'shareLiveLocation' | 'promotionalUpdates' | 'usageAnalytics'>>
+  ): Promise<PrivacyPreferences> {
+    if (this.auth.token) {
+      try {
+        const res = await firstValueFrom(
+          this.http.patch<{ preferences: PrivacyPreferences }>('/api/privacy/preferences', updates, {
+            headers: this.auth.authHeaders()
+          })
+        );
+        return res.preferences;
+      } catch {
+        // Fall through
+      }
+    }
+    return {
+      userId: this.auth.currentUser?.id || 'demo_rider_1',
+      shareLiveLocation: updates.shareLiveLocation ?? true,
+      promotionalUpdates: updates.promotionalUpdates ?? false,
+      usageAnalytics: updates.usageAnalytics ?? true,
+      deletionRequested: false,
+      deletionReason: '',
+      updatedAt: new Date().toISOString()
+    };
+  }
+
+  async requestAccountDeletion(reason: string): Promise<{ ok: boolean; message: string }> {
+    if (this.auth.token) {
+      try {
+        const res = await firstValueFrom(
+          this.http.post<{ message: string }>('/api/privacy/delete-account', { reason }, {
+            headers: this.auth.authHeaders()
+          })
+        );
+        return { ok: true, message: res.message };
+      } catch {
+        // Fall through
+      }
+    }
+    return {
+      ok: true,
+      message: 'Account deletion request recorded in prototype mode.'
+    };
   }
 
   get activeRide(): RideBookingRecord | null {

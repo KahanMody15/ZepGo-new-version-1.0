@@ -28,14 +28,13 @@ import { RiderBookingService } from '../../shared/services/rider-booking.service
 
         <div class="zg-demo-btn-group">
           <button type="button" class="zg-demo-quick-btn" (click)="useDemoRider()">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-              <circle cx="12" cy="7" r="4"></circle>
-            </svg>
             <span>Test Rider (Aarav)</span>
           </button>
           <button type="button" class="zg-demo-quick-btn secondary" (click)="useDemoDriver()">
             <span>Test Driver (Karan)</span>
+          </button>
+          <button type="button" class="zg-demo-quick-btn secondary" (click)="useDemoAdmin()">
+            <span>Test Admin</span>
           </button>
         </div>
 
@@ -152,7 +151,7 @@ import { RiderBookingService } from '../../shared/services/rider-booking.service
     }
     .zg-demo-btn-group {
       display: grid;
-      grid-template-columns: 1.4fr 1fr;
+      grid-template-columns: 1.2fr 1.1fr 0.9fr;
       gap: 8px;
     }
     .zg-demo-quick-btn {
@@ -300,6 +299,11 @@ export class AuthPageComponent implements OnInit {
   async useDemoDriver(): Promise<void> {
     await this.auth.loginWithTestAccount('driver');
     this.router.navigate(['/driver']);
+  }
+
+  async useDemoAdmin(): Promise<void> {
+    await this.auth.loginWithTestAccount('admin');
+    this.router.navigate(['/admin']);
   }
 
   async submit(): Promise<void> {

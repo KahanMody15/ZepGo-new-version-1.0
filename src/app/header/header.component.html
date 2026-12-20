@@ -132,6 +132,10 @@
               <strong>Driver Dashboard</strong>
               <span>Online toggle, matching &amp; live GPS</span>
             </a>
+            <a routerLink="/admin" (click)="closeAll()" class="zg-dropdown-item" role="menuitem">
+              <strong>Admin Console</strong>
+              <span>Operations, approvals &amp; pricing</span>
+            </a>
             <a routerLink="/trips" (click)="closeAll()" class="zg-dropdown-item" role="menuitem">
               <strong>Trip History</strong>
               <span>Receipts &amp; driver ratings</span>
@@ -188,6 +192,7 @@
       <a routerLink="/help" routerLinkActive="active" (click)="closeAll()" class="zg-mobile-link">Help</a>
       <a routerLink="/rider" routerLinkActive="active" (click)="closeAll()" class="zg-mobile-link">Book a ride</a>
       <a routerLink="/driver" routerLinkActive="active" (click)="closeAll()" class="zg-mobile-link">Driver Dashboard</a>
+      <a routerLink="/admin" routerLinkActive="active" (click)="closeAll()" class="zg-mobile-link">Admin Console</a>
       <a routerLink="/trips" routerLinkActive="active" (click)="closeAll()" class="zg-mobile-link">Trip History</a>
       <a routerLink="/profile" routerLinkActive="active" (click)="closeAll()" class="zg-mobile-link">Profile &amp; Saved</a>
       <div class="zg-mobile-divider"></div>

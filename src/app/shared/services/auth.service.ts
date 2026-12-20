@@ -93,7 +93,7 @@ export class AuthService {
     }
   }
 
-  async loginWithTestAccount(role: 'rider' | 'driver' = 'rider'): Promise<DemoUser> {
+  async loginWithTestAccount(role: 'rider' | 'driver' | 'admin' = 'rider'): Promise<DemoUser> {
     try {
       const res = await firstValueFrom(
         this.http.post<{ token: string; user: DemoUser }>('/api/auth/login', { demoRole: role })
@@ -102,27 +102,38 @@ export class AuthService {
       return res.user;
     } catch {
       const fallback: DemoUser =
-        role === 'driver'
+        role === 'admin'
           ? {
-              id: 'demo_driver_1',
-              fullName: 'Karan Mehta',
-              email: 'driver@zepgo.demo',
-              phone: '+91 98765 11223',
-              role: 'driver',
+              id: 'demo_admin_1',
+              fullName: 'ZepGo Demo Admin',
+              email: 'admin@zepgo.demo',
+              phone: '+91 99090 92399',
+              role: 'admin',
               city: 'Ahmedabad, IN',
               preferredVehicle: 'Sedan',
               isDemoAccount: true
             }
-          : {
-              id: 'demo_rider_1',
-              fullName: 'Aarav Patel',
-              email: 'rider@zepgo.demo',
-              phone: '+91 98765 43210',
-              role: 'rider',
-              city: 'Ahmedabad, IN',
-              preferredVehicle: 'Sedan',
-              isDemoAccount: true
-            };
+          : role === 'driver'
+            ? {
+                id: 'demo_driver_1',
+                fullName: 'Karan Mehta',
+                email: 'driver@zepgo.demo',
+                phone: '+91 98765 11223',
+                role: 'driver',
+                city: 'Ahmedabad, IN',
+                preferredVehicle: 'Sedan',
+                isDemoAccount: true
+              }
+            : {
+                id: 'demo_rider_1',
+                fullName: 'Aarav Patel',
+                email: 'rider@zepgo.demo',
+                phone: '+91 98765 43210',
+                role: 'rider',
+                city: 'Ahmedabad, IN',
+                preferredVehicle: 'Sedan',
+                isDemoAccount: true
+              };
       this.persistSession(fallback, null);
       return fallback;
     }

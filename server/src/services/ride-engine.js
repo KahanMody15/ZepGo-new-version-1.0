@@ -64,6 +64,7 @@ export function findAvailableDriver(db, { city, category, pickupX = 50, pickupY 
     JOIN vehicles v ON v.driver_id = d.id AND v.is_active = 1
     WHERE d.is_online = 1
       AND d.is_available = 1
+      AND d.approval_status = 'approved'
       AND d.city = ?
       AND v.category = ?
   `).all(city, category);
@@ -81,7 +82,7 @@ export function findAvailableDriver(db, { city, category, pickupX = 50, pickupY 
       FROM drivers d
       JOIN users u ON u.id = d.user_id
       JOIN vehicles v ON v.driver_id = d.id AND v.is_active = 1
-      WHERE d.is_online = 1 AND d.is_available = 1 AND v.category = ?
+      WHERE d.is_online = 1 AND d.is_available = 1 AND d.approval_status = 'approved' AND v.category = ?
       LIMIT 1
     `).get(category);
     return fallback || null;
@@ -108,6 +109,7 @@ export function serializeRide(db, rideRow) {
     : null;
 
   const rating = db.prepare('SELECT * FROM ratings WHERE ride_id = ?').get(rideRow.id);
+  const payment = db.prepare('SELECT * FROM payments WHERE ride_id = ? ORDER BY created_at DESC LIMIT 1').get(rideRow.id);
 
   return {
     id: rideRow.id,
@@ -127,6 +129,8 @@ export function serializeRide(db, rideRow) {
     discountApplied: rideRow.discount_applied,
     promoCode: rideRow.promo_code || undefined,
     paymentMethod: rideRow.payment_method,
+    paymentStatus: payment?.status || 'authorized',
+    paymentReference: payment?.reference_code || `DEMO-${rideRow.id}`,
     status: rideRow.status,
     tripPin: rideRow.trip_pin,
     driverName: driver ? driver.full_name : 'Searching nearby drivers...',

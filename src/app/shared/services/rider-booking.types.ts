@@ -58,6 +58,8 @@ export interface RideBookingRecord {
   vehicle: VehicleCategory;
   fareTotal: number;
   paymentMethod: PaymentMethod;
+  paymentStatus?: 'pending' | 'authorized' | 'paid' | 'failed' | 'refunded';
+  paymentReference?: string;
   promoCode?: string;
   discountApplied: number;
   status: RideLifecycleStatus;

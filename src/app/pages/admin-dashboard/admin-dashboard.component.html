@@ -1,0 +1,301 @@
+<app-subnav title="Admin Console" [links]="subnavLinks"></app-subnav>
+
+<main class="zg-adm-wrap">
+  <div class="zg-container">
+    <!-- Role-Protected Gate -->
+    <section class="zg-adm-gate" *ngIf="!user || user.role !== 'admin'">
+      <span class="zg-adm-badge">Role-Protected Admin View</span>
+      <h1>ZepGo Operations &amp; Admin Dashboard</h1>
+      <p>
+        Inspect demo riders, driver approvals, rides, vehicle category pricing, support tickets, and prototype safety/privacy logs. Only accounts with the <strong>admin</strong> role can access this console.
+      </p>
+
+      <div class="zg-adm-gate-actions">
+        <button type="button" class="zg-btn zg-btn-primary" (click)="signInAsDemoAdmin()">
+          Sign in as Test Admin (admin&#64;zepgo.demo)
+        </button>
+        <a routerLink="/" class="zg-btn zg-btn-outline">Return to Ride Home</a>
+      </div>
+    </section>
+
+    <p class="zg-err-banner" *ngIf="errorMsg">{{ errorMsg }}</p>
+    <p class="zg-ok-banner" *ngIf="actionMsg">{{ actionMsg }}</p>
+
+    <div class="zg-adm-card" *ngIf="loading && !overview" style="text-align: center; padding: 36px;">
+      Loading Admin Console...
+    </div>
+
+    <ng-container *ngIf="overview as data">
+      <!-- Top Header & Refresh -->
+      <div class="zg-adm-header">
+        <div>
+          <span class="zg-adm-badge">Admin Prototype Console</span>
+          <h1>Platform Overview</h1>
+        </div>
+        <button type="button" class="zg-btn zg-btn-secondary" (click)="loadOverview()">
+          Refresh Data
+        </button>
+      </div>
+
+      <!-- Summary Statistics Grid -->
+      <section class="zg-stats-grid">
+        <div class="zg-stat-box">
+          <span>Demo Riders</span>
+          <strong>{{ data.stats.totalRiders }}</strong>
+        </div>
+        <div class="zg-stat-box">
+          <span>Drivers (Pending)</span>
+          <strong>{{ data.stats.totalDrivers }} ({{ data.stats.pendingApprovals }})</strong>
+        </div>
+        <div class="zg-stat-box">
+          <span>Total / Active Rides</span>
+          <strong>{{ data.stats.totalRides }} / {{ data.stats.activeRides }}</strong>
+        </div>
+        <div class="zg-stat-box">
+          <span>Completed Revenue</span>
+          <strong>&#8377;{{ data.stats.completedRevenue }}</strong>
+        </div>
+        <div class="zg-stat-box">
+          <span>Open Support Tickets</span>
+          <strong>{{ data.stats.openTickets }}</strong>
+        </div>
+        <div class="zg-stat-box">
+          <span>Safety Prototype Logs</span>
+          <strong>{{ data.stats.safetyLogs }}</strong>
+        </div>
+      </section>
+
+      <!-- Navigation Tabs -->
+      <div class="zg-tab-bar" role="tablist">
+        <button type="button" [class.active]="activeTab === 'rides'" (click)="activeTab = 'rides'">
+          Rides ({{ data.rides.length }})
+        </button>
+        <button type="button" [class.active]="activeTab === 'drivers'" (click)="activeTab = 'drivers'">
+          Drivers &amp; Approvals ({{ data.drivers.length }})
+        </button>
+        <button type="button" [class.active]="activeTab === 'riders'" (click)="activeTab = 'riders'">
+          Riders ({{ data.riders.length }})
+        </button>
+        <button type="button" [class.active]="activeTab === 'pricing'" (click)="activeTab = 'pricing'">
+          Categories &amp; Pricing
+        </button>
+        <button type="button" [class.active]="activeTab === 'tickets'" (click)="activeTab = 'tickets'">
+          Support Tickets ({{ data.tickets.length }})
+        </button>
+        <button type="button" [class.active]="activeTab === 'safety'" (click)="activeTab = 'safety'">
+          Safety &amp; Privacy ({{ data.safetyReports.length + data.deletionRequests.length }})
+        </button>
+      </div>
+
+      <!-- TAB 1: RIDES -->
+      <section class="zg-adm-card" *ngIf="activeTab === 'rides'">
+        <h2>Demo Rides &amp; Payment Status</h2>
+        <div class="zg-table-wrap">
+          <table class="zg-table">
+            <thead>
+              <tr>
+                <th>Ride ID</th>
+                <th>Route</th>
+                <th>Vehicle</th>
+                <th>Driver</th>
+                <th>Fare &amp; Payment</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let r of data.rides">
+                <td><strong>{{ r.id }}</strong></td>
+                <td>{{ r.pickup }} &rarr; {{ r.dropoff }}</td>
+                <td>{{ r.vehicle }}</td>
+                <td>{{ r.driverName }}</td>
+                <td>
+                  <strong>&#8377;{{ r.fareTotal }}</strong>
+                  <div class="zg-sub-cell">{{ r.paymentMethod }} &bull; {{ r.paymentStatus || 'authorized' }}</div>
+                </td>
+                <td>
+                  <span class="zg-pill" [class.done]="r.status === 'completed'" [class.warn]="r.status === 'cancelled'">
+                    {{ r.status }}
+                  </span>
+                </td>
+                <td>
+                  <button
+                    *ngIf="r.status !== 'completed' && r.status !== 'cancelled'"
+                    type="button"
+                    class="zg-mini-btn danger"
+                    (click)="cancelDemoRide(r.id)"
+                  >
+                    Cancel Ride
+                  </button>
+                  <span *ngIf="r.status === 'completed' || r.status === 'cancelled'" class="zg-sub-cell">Closed</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 2: DRIVERS & APPROVALS -->
+      <section class="zg-adm-card" *ngIf="activeTab === 'drivers'">
+        <h2>Drivers &amp; Test Onboarding Approvals</h2>
+        <div class="zg-table-wrap">
+          <table class="zg-table">
+            <thead>
+              <tr>
+                <th>Driver</th>
+                <th>Vehicle &amp; License</th>
+                <th>City</th>
+                <th>Stats</th>
+                <th>Approval</th>
+                <th>Review Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let d of data.drivers">
+                <td>
+                  <strong>{{ d.fullName }}</strong>
+                  <div class="zg-sub-cell">{{ d.email }}</div>
+                </td>
+                <td>
+                  {{ d.vehicleCategory }} &bull; {{ d.vehicleModel }} ({{ d.plateNumber }})
+                  <div class="zg-sub-cell">Lic: {{ d.licenseNumber }}</div>
+                </td>
+                <td>{{ d.city }}</td>
+                <td>&#8377;{{ d.totalEarnings }} &bull; {{ d.completedTrips }} trips &bull; &#9733; {{ d.rating }}</td>
+                <td>
+                  <span class="zg-pill" [class.done]="d.approvalStatus === 'approved'" [class.warn]="d.approvalStatus === 'rejected'">
+                    {{ d.approvalStatus }}
+                  </span>
+                </td>
+                <td class="zg-action-cells">
+                  <button type="button" class="zg-mini-btn ok" (click)="setDriverApproval(d.id, 'approved')">Approve</button>
+                  <button type="button" class="zg-mini-btn danger" (click)="setDriverApproval(d.id, 'rejected')">Reject</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 3: RIDERS -->
+      <section class="zg-adm-card" *ngIf="activeTab === 'riders'">
+        <h2>Registered Demo Riders (Sensitive Fields Masked)</h2>
+        <div class="zg-table-wrap">
+          <table class="zg-table">
+            <thead>
+              <tr>
+                <th>Rider Name</th>
+                <th>Contact</th>
+                <th>City</th>
+                <th>Preferred Category</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let u of data.riders">
+                <td><strong>{{ u.fullName }}</strong></td>
+                <td>{{ u.email }} &bull; {{ u.phone }}</td>
+                <td>{{ u.city }}</td>
+                <td>{{ u.preferredVehicle }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 4: VEHICLE CATEGORIES & PRICING -->
+      <section class="zg-adm-card" *ngIf="activeTab === 'pricing'">
+        <h2>Vehicle Categories &amp; Live Fare Pricing</h2>
+        <div class="zg-pricing-grid">
+          <div class="zg-price-card" *ngFor="let p of data.pricing">
+            <div class="zg-price-head">
+              <strong>ZepGo {{ p.category }}</strong>
+              <span>{{ p.seats }}</span>
+            </div>
+            <p>{{ p.tagline }}</p>
+            <div class="zg-price-inputs" *ngIf="pricingDraft[p.category] as draft">
+              <label>
+                <span>Base Fare (&#8377;)</span>
+                <input type="number" [(ngModel)]="draft.baseFare" />
+              </label>
+              <label>
+                <span>Per km (&#8377;)</span>
+                <input type="number" [(ngModel)]="draft.perKmRate" />
+              </label>
+              <label>
+                <span>Platform Fee (&#8377;)</span>
+                <input type="number" [(ngModel)]="draft.platformFee" />
+              </label>
+            </div>
+            <button type="button" class="zg-btn zg-btn-primary" (click)="savePricing(p.category)">
+              Save {{ p.category }} Rates
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: SUPPORT TICKETS -->
+      <section class="zg-adm-card" *ngIf="activeTab === 'tickets'">
+        <h2>Support Tickets (Test Queue)</h2>
+        <div class="zg-tickets-list">
+          <article class="zg-ticket-item" *ngFor="let t of data.tickets">
+            <div class="zg-ticket-main">
+              <div class="zg-ticket-top">
+                <strong>{{ t.id }} &bull; {{ t.subject }}</strong>
+                <span class="zg-pill" [class.done]="t.status === 'resolved'">{{ t.status }}</span>
+              </div>
+              <p>{{ t.description }}</p>
+              <div class="zg-sub-cell">User: {{ t.user_name }} &bull; Category: {{ t.category }} &bull; Ride: {{ t.ride_id || 'N/A' }}</div>
+              <input
+                type="text"
+                [(ngModel)]="t.resolution_note"
+                placeholder="Resolution note..."
+                class="zg-ticket-note-input"
+              />
+            </div>
+            <div class="zg-ticket-btns">
+              <button type="button" class="zg-mini-btn" (click)="updateTicketStatus(t.id, 'in_review', t.resolution_note)">In Review</button>
+              <button type="button" class="zg-mini-btn ok" (click)="updateTicketStatus(t.id, 'resolved', t.resolution_note)">Resolve</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- TAB 6: SAFETY LOGS & ACCOUNT DELETION REQUESTS -->
+      <section class="zg-adm-card" *ngIf="activeTab === 'safety'">
+        <div class="zg-proto-warn">
+          <strong>Prototype Notice:</strong> Safety/SOS alerts and trip-sharing events listed below are prototype demonstrations only — no external emergency services are connected.
+        </div>
+
+        <h3>Safety &amp; SOS Prototype Logs ({{ data.safetyReports.length }})</h3>
+        <div class="zg-tickets-list" *ngIf="data.safetyReports.length; else noSafety">
+          <div class="zg-ticket-item" *ngFor="let s of data.safetyReports">
+            <div>
+              <strong>{{ s.report_type }} &bull; {{ s.ride_id || 'General' }}</strong>
+              <p>{{ s.details }}</p>
+              <div class="zg-sub-cell">User ID: {{ s.user_id }} &bull; {{ s.created_at | date:'short' }}</div>
+            </div>
+            <span class="zg-pill">{{ s.status }}</span>
+          </div>
+        </div>
+        <ng-template #noSafety>
+          <p class="zg-sub-cell">No prototype safety events logged yet.</p>
+        </ng-template>
+
+        <h3 style="margin-top: 24px;">Account Deletion Requests ({{ data.deletionRequests.length }})</h3>
+        <div class="zg-tickets-list" *ngIf="data.deletionRequests.length; else noDel">
+          <div class="zg-ticket-item" *ngFor="let d of data.deletionRequests">
+            <div>
+              <strong>{{ d.full_name }} ({{ d.email }})</strong>
+              <p>Reason: {{ d.deletion_reason }}</p>
+              <div class="zg-sub-cell">Requested at {{ d.updated_at | date:'short' }}</div>
+            </div>
+            <span class="zg-pill warn">Pending Review</span>
+          </div>
+        </div>
+        <ng-template #noDel>
+          <p class="zg-sub-cell">No account deletion requests recorded yet.</p>
+        </ng-template>
+      </section>
+    </ng-container>
+  </div>
+</main>

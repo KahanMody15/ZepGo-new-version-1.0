@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS drivers (
   id TEXT PRIMARY KEY,
   user_id TEXT NOT NULL REFERENCES users(id),
   license_number TEXT NOT NULL,
+  approval_status TEXT NOT NULL DEFAULT 'approved' CHECK (approval_status IN ('pending', 'approved', 'rejected')),
   is_online INTEGER NOT NULL DEFAULT 0,
   is_available INTEGER NOT NULL DEFAULT 1,
   city TEXT NOT NULL DEFAULT 'Ahmedabad, IN',
@@ -109,4 +110,38 @@ CREATE TABLE IF NOT EXISTS saved_locations (
   city TEXT NOT NULL,
   tag TEXT NOT NULL CHECK (tag IN ('Home', 'Work', 'Favorite')),
   created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS support_tickets (
+  id TEXT PRIMARY KEY,
+  user_id TEXT REFERENCES users(id),
+  user_name TEXT NOT NULL,
+  ride_id TEXT REFERENCES rides(id),
+  category TEXT NOT NULL,
+  subject TEXT NOT NULL,
+  description TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'in_review', 'resolved')),
+  resolution_note TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS safety_reports (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id),
+  ride_id TEXT REFERENCES rides(id),
+  report_type TEXT NOT NULL CHECK (report_type IN ('sos_prototype', 'safety_incident', 'trip_share')),
+  details TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'logged',
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS privacy_preferences (
+  user_id TEXT PRIMARY KEY REFERENCES users(id),
+  share_live_location INTEGER NOT NULL DEFAULT 1,
+  promotional_updates INTEGER NOT NULL DEFAULT 0,
+  usage_analytics INTEGER NOT NULL DEFAULT 1,
+  deletion_requested INTEGER NOT NULL DEFAULT 0,
+  deletion_reason TEXT NOT NULL DEFAULT '',
+  updated_at TEXT NOT NULL
 );

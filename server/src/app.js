@@ -12,6 +12,7 @@ import {
   VALID_RIDE_STATUSES,
   VALID_VEHICLES
 } from './services/ride-engine.js';
+import { MockPaymentSandboxAdapter } from './services/payment-sandbox.js';
 
 export function createApp(db, io = null) {
   const app = express();
@@ -41,8 +42,13 @@ export function createApp(db, io = null) {
   app.post('/api/auth/login', (req, res) => {
     const { identifier, password, role, demoRole } = req.body || {};
 
-    if (demoRole === 'rider' || demoRole === 'driver') {
-      const demoId = demoRole === 'driver' ? 'demo_driver_1' : 'demo_rider_1';
+    if (demoRole === 'rider' || demoRole === 'driver' || demoRole === 'admin') {
+      const demoId =
+        demoRole === 'driver'
+          ? 'demo_driver_1'
+          : demoRole === 'admin'
+            ? 'demo_admin_1'
+            : 'demo_rider_1';
       const user = db.prepare('SELECT * FROM users WHERE id = ?').get(demoId);
       if (!user) return res.status(404).json({ error: 'Demo user missing.' });
       const token = signToken({ sub: user.id, role: user.role });
@@ -207,7 +213,8 @@ export function createApp(db, io = null) {
       paymentMethod,
       promoCode,
       idempotencyKey,
-      autoMatch = true
+      autoMatch = true,
+      simulatePaymentFailure = false
     } = req.body || {};
 
     const cleanPickup = String(pickup || '').trim();
@@ -255,14 +262,34 @@ export function createApp(db, io = null) {
       return res.status(400).json({ error: 'Pricing unavailable for selected vehicle.' });
     }
 
+    const rideId = `ZG-${Math.floor(100000 + Math.random() * 899999)}`;
+    const tripPin = String(Math.floor(1000 + Math.random() * 9000));
+    const now = new Date().toISOString();
+
+    const paymentOutcome = MockPaymentSandboxAdapter.processPayment({
+      rideId,
+      amount: selectedQuote.totalFare,
+      method: paymentMethod,
+      simulateFailure: Boolean(simulatePaymentFailure)
+    });
+
+    if (!paymentOutcome.ok) {
+      return res.status(402).json({
+        error: paymentOutcome.error,
+        payment: {
+          status: paymentOutcome.status,
+          method: paymentMethod,
+          referenceCode: paymentOutcome.referenceCode,
+          adapter: paymentOutcome.adapter
+        }
+      });
+    }
+
     const rideCity = String(city || req.user.city || 'Ahmedabad, IN');
     const matchedDriver = autoMatch
       ? findAvailableDriver(db, { city: rideCity, category: vehicle, pickupX: Number(pickupX), pickupY: Number(pickupY) })
       : null;
 
-    const rideId = `ZG-${Math.floor(100000 + Math.random() * 899999)}`;
-    const tripPin = String(Math.floor(1000 + Math.random() * 9000));
-    const now = new Date().toISOString();
     const initialStatus = matchedDriver ? 'accepted' : 'requested';
 
     db.prepare(`
@@ -306,14 +333,15 @@ export function createApp(db, io = null) {
 
     db.prepare(`
       INSERT INTO payments (id, ride_id, user_id, amount, method, status, reference_code, created_at)
-      VALUES (?, ?, ?, ?, ?, 'authorized', ?, ?)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
     `).run(
       `pay_${crypto.randomUUID().slice(0, 8)}`,
       rideId,
       req.user.id,
       selectedQuote.totalFare,
       paymentMethod,
-      `DEMO-${rideId}`,
+      paymentOutcome.status,
+      paymentOutcome.referenceCode,
       now
     );
 
@@ -588,6 +616,11 @@ export function createApp(db, io = null) {
     if (!driver) return res.status(404).json({ error: 'Driver profile not found.' });
 
     const nextOnline = typeof isOnline === 'boolean' ? (isOnline ? 1 : 0) : driver.is_online;
+    if (nextOnline === 1 && driver.approval_status && driver.approval_status !== 'approved') {
+      return res.status(403).json({
+        error: `Driver account is currently "${driver.approval_status}". Admin approval is required before going online.`
+      });
+    }
     const nextCity = city ? String(city) : driver.city;
     const nextArea = currentArea ? String(currentArea) : driver.current_area;
     const nextX = Number.isFinite(Number(mapX)) ? Number(mapX) : driver.map_x;
@@ -661,7 +694,374 @@ export function createApp(db, io = null) {
     res.json({ ride });
   });
 
+  // =========================================================
+  // DAY 6: PAYMENT SANDBOX & RECEIPTS (Labelled Mock Adapter)
+  // =========================================================
+  app.post('/api/payments/sandbox/checkout', auth, (req, res) => {
+    const { rideId, method, simulateFailure = false } = req.body || {};
+    const rideRow = db.prepare('SELECT * FROM rides WHERE id = ?').get(String(rideId || ''));
+    if (!rideRow) return res.status(404).json({ error: 'Ride not found.' });
+    if (req.user.role === 'rider' && rideRow.rider_id !== req.user.id) {
+      return res.status(403).json({ error: 'Access denied to this payment.' });
+    }
+
+    const chosenMethod = VALID_PAYMENT_METHODS.includes(method) ? method : rideRow.payment_method;
+    const outcome = MockPaymentSandboxAdapter.processPayment({
+      rideId: rideRow.id,
+      amount: rideRow.fare_total,
+      method: chosenMethod,
+      simulateFailure: Boolean(simulateFailure)
+    });
+
+    const now = new Date().toISOString();
+    const payId = `pay_${crypto.randomUUID().slice(0, 8)}`;
+
+    db.prepare(`
+      INSERT INTO payments (id, ride_id, user_id, amount, method, status, reference_code, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(payId, rideRow.id, req.user.id, rideRow.fare_total, chosenMethod, outcome.status, outcome.referenceCode, now);
+
+    if (outcome.ok) {
+      db.prepare('UPDATE rides SET payment_method = ?, updated_at = ? WHERE id = ?').run(chosenMethod, now, rideRow.id);
+    }
+
+    const receipt = buildReceiptPayload(db, rideRow.id, outcome);
+    if (!outcome.ok) {
+      return res.status(402).json({ error: outcome.error, payment: receipt.payment, receipt });
+    }
+    return res.json({ payment: receipt.payment, receipt });
+  });
+
+  app.get('/api/payments/:rideId/receipt', auth, (req, res) => {
+    const rideRow = db.prepare('SELECT * FROM rides WHERE id = ?').get(req.params.rideId);
+    if (!rideRow) return res.status(404).json({ error: 'Ride not found.' });
+    if (req.user.role === 'rider' && rideRow.rider_id !== req.user.id) {
+      return res.status(403).json({ error: 'Access denied to this receipt.' });
+    }
+    if (req.user.role === 'driver') {
+      const drv = db.prepare('SELECT id FROM drivers WHERE user_id = ?').get(req.user.id);
+      if (rideRow.driver_id !== drv?.id) {
+        return res.status(403).json({ error: 'Access denied to this receipt.' });
+      }
+    }
+
+    const receipt = buildReceiptPayload(db, rideRow.id);
+    res.json({ receipt });
+  });
+
+  // =========================================================
+  // DAY 6: SAFETY PROTOTYPES, PRIVACY & ACCOUNT DELETION
+  // =========================================================
+  app.post('/api/safety/report', auth, (req, res) => {
+    const { rideId = null, reportType, details } = req.body || {};
+    const validTypes = ['sos_prototype', 'safety_incident', 'trip_share'];
+    if (!validTypes.includes(reportType)) {
+      return res.status(400).json({ error: 'Invalid reportType.' });
+    }
+    const cleanDetails = String(details || '').trim();
+    if (!cleanDetails) {
+      return res.status(400).json({ error: 'Details are required for safety reports.' });
+    }
+
+    if (rideId) {
+      const rideRow = db.prepare('SELECT id, rider_id FROM rides WHERE id = ?').get(rideId);
+      if (!rideRow) return res.status(404).json({ error: 'Referenced ride not found.' });
+      if (req.user.role === 'rider' && rideRow.rider_id !== req.user.id) {
+        return res.status(403).json({ error: 'Cannot report on another rider’s trip.' });
+      }
+    }
+
+    const id = `saf_${crypto.randomUUID().slice(0, 8)}`;
+    const now = new Date().toISOString();
+    db.prepare(`
+      INSERT INTO safety_reports (id, user_id, ride_id, report_type, details, status, created_at)
+      VALUES (?, ?, ?, ?, ?, 'logged', ?)
+    `).run(id, req.user.id, rideId || null, reportType, cleanDetails, now);
+
+    const report = db.prepare('SELECT * FROM safety_reports WHERE id = ?').get(id);
+    res.status(201).json({
+      report,
+      prototypeNotice: 'Prototype UI log only — live emergency dispatch (112 / police) is NOT connected.'
+    });
+  });
+
+  app.get('/api/safety/reports', auth, (req, res) => {
+    const rows =
+      req.user.role === 'admin'
+        ? db.prepare('SELECT * FROM safety_reports ORDER BY created_at DESC').all()
+        : db.prepare('SELECT * FROM safety_reports WHERE user_id = ? ORDER BY created_at DESC').all(req.user.id);
+    res.json({ reports: rows });
+  });
+
+  app.post('/api/support/tickets', auth, (req, res) => {
+    const { rideId = null, category = 'General', subject, description } = req.body || {};
+    if (!String(subject || '').trim() || !String(description || '').trim()) {
+      return res.status(400).json({ error: 'Subject and description are required.' });
+    }
+    const id = `TKT-${Math.floor(100 + Math.random() * 899)}`;
+    const now = new Date().toISOString();
+    db.prepare(`
+      INSERT INTO support_tickets (id, user_id, user_name, ride_id, category, subject, description, status, resolution_note, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, 'open', '', ?, ?)
+    `).run(id, req.user.id, req.user.full_name, rideId || null, String(category), String(subject).trim(), String(description).trim(), now, now);
+
+    const ticket = db.prepare('SELECT * FROM support_tickets WHERE id = ?').get(id);
+    res.status(201).json({ ticket });
+  });
+
+  app.get('/api/privacy/preferences', auth, (req, res) => {
+    const row = getOrCreatePrivacyPrefs(db, req.user.id);
+    res.json({ preferences: serializePrivacyPrefs(row) });
+  });
+
+  app.patch('/api/privacy/preferences', auth, (req, res) => {
+    const current = getOrCreatePrivacyPrefs(db, req.user.id);
+    const { shareLiveLocation, promotionalUpdates, usageAnalytics } = req.body || {};
+    const now = new Date().toISOString();
+
+    db.prepare(`
+      UPDATE privacy_preferences
+      SET share_live_location = ?, promotional_updates = ?, usage_analytics = ?, updated_at = ?
+      WHERE user_id = ?
+    `).run(
+      typeof shareLiveLocation === 'boolean' ? (shareLiveLocation ? 1 : 0) : current.share_live_location,
+      typeof promotionalUpdates === 'boolean' ? (promotionalUpdates ? 1 : 0) : current.promotional_updates,
+      typeof usageAnalytics === 'boolean' ? (usageAnalytics ? 1 : 0) : current.usage_analytics,
+      now,
+      req.user.id
+    );
+
+    const updated = getOrCreatePrivacyPrefs(db, req.user.id);
+    res.json({ preferences: serializePrivacyPrefs(updated) });
+  });
+
+  app.post('/api/privacy/delete-account', auth, (req, res) => {
+    const { reason = 'User requested prototype account deletion' } = req.body || {};
+    const now = new Date().toISOString();
+    getOrCreatePrivacyPrefs(db, req.user.id);
+
+    db.prepare(`
+      UPDATE privacy_preferences
+      SET deletion_requested = 1, deletion_reason = ?, updated_at = ?
+      WHERE user_id = ?
+    `).run(String(reason).trim(), now, req.user.id);
+
+    const updated = getOrCreatePrivacyPrefs(db, req.user.id);
+    res.json({
+      requested: true,
+      preferences: serializePrivacyPrefs(updated),
+      message: 'Account deletion request recorded in prototype database. No personal data is retained beyond demo scope.'
+    });
+  });
+
+  // =========================================================
+  // DAY 6: ROLE-PROTECTED ADMIN DASHBOARD ENDPOINTS
+  // =========================================================
+  app.get('/api/admin/overview', auth, requireRole('admin'), (_req, res) => {
+    const riders = db.prepare(`
+      SELECT id, full_name, email, phone, role, city, preferred_vehicle, is_demo_account, created_at
+      FROM users WHERE role = 'rider' ORDER BY created_at DESC
+    `).all().map((u) => ({
+      id: u.id,
+      fullName: u.full_name,
+      email: u.email,
+      phone: u.phone,
+      city: u.city,
+      preferredVehicle: u.preferred_vehicle,
+      createdAt: u.created_at
+    }));
+
+    const drivers = db.prepare(`
+      SELECT d.id, d.user_id, u.full_name, u.email, u.phone, d.license_number, d.approval_status,
+             d.is_online, d.is_available, d.city, d.rating, d.total_earnings, d.completed_trips,
+             v.category AS vehicle_category, v.model AS vehicle_model, v.plate_number AS plate_number
+      FROM drivers d
+      JOIN users u ON u.id = d.user_id
+      LEFT JOIN vehicles v ON v.driver_id = d.id AND v.is_active = 1
+      ORDER BY d.created_at DESC
+    `).all().map((d) => ({
+      id: d.id,
+      userId: d.user_id,
+      fullName: d.full_name,
+      email: d.email,
+      phone: d.phone,
+      licenseNumber: d.license_number,
+      approvalStatus: d.approval_status,
+      isOnline: Boolean(d.is_online),
+      isAvailable: Boolean(d.is_available),
+      city: d.city,
+      rating: d.rating,
+      totalEarnings: d.total_earnings,
+      completedTrips: d.completed_trips,
+      vehicleCategory: d.vehicle_category,
+      vehicleModel: d.vehicle_model,
+      plateNumber: d.plate_number
+    }));
+
+    const rides = db.prepare('SELECT * FROM rides ORDER BY created_at DESC').all().map((r) => serializeRide(db, r));
+    const pricing = db.prepare('SELECT * FROM pricing ORDER BY base_fare ASC').all();
+    const tickets = db.prepare('SELECT * FROM support_tickets ORDER BY created_at DESC').all();
+    const safetyReports = db.prepare('SELECT * FROM safety_reports ORDER BY created_at DESC').all();
+    const deletionRequests = db.prepare(`
+      SELECT p.user_id, u.full_name, u.email, p.deletion_reason, p.updated_at
+      FROM privacy_preferences p
+      JOIN users u ON u.id = p.user_id
+      WHERE p.deletion_requested = 1
+    `).all();
+
+    const completedRevenue = rides
+      .filter((r) => r.status === 'completed')
+      .reduce((sum, r) => sum + Number(r.fareTotal || 0), 0);
+
+    res.json({
+      stats: {
+        totalRiders: riders.length,
+        totalDrivers: drivers.length,
+        pendingApprovals: drivers.filter((d) => d.approvalStatus === 'pending').length,
+        totalRides: rides.length,
+        activeRides: rides.filter((r) => ['requested', 'accepted', 'arrived', 'in_progress'].includes(r.status)).length,
+        completedRides: rides.filter((r) => r.status === 'completed').length,
+        completedRevenue,
+        openTickets: tickets.filter((t) => t.status !== 'resolved').length,
+        safetyLogs: safetyReports.length
+      },
+      riders,
+      drivers,
+      rides,
+      pricing,
+      tickets,
+      safetyReports,
+      deletionRequests
+    });
+  });
+
+  app.patch('/api/admin/drivers/:id/approval', auth, requireRole('admin'), (req, res) => {
+    const { approvalStatus } = req.body || {};
+    if (!['pending', 'approved', 'rejected'].includes(approvalStatus)) {
+      return res.status(400).json({ error: 'approvalStatus must be pending, approved, or rejected.' });
+    }
+    const driver = db.prepare('SELECT * FROM drivers WHERE id = ?').get(req.params.id);
+    if (!driver) return res.status(404).json({ error: 'Driver not found.' });
+
+    if (approvalStatus === 'rejected') {
+      db.prepare('UPDATE drivers SET approval_status = ?, is_online = 0, is_available = 0 WHERE id = ?')
+        .run(approvalStatus, driver.id);
+    } else {
+      db.prepare('UPDATE drivers SET approval_status = ? WHERE id = ?').run(approvalStatus, driver.id);
+    }
+
+    res.json({ id: driver.id, approvalStatus });
+  });
+
+  app.patch('/api/admin/pricing/:category', auth, requireRole('admin'), (req, res) => {
+    const { category } = req.params;
+    if (!VALID_VEHICLES.includes(category)) {
+      return res.status(400).json({ error: `Invalid category: ${category}` });
+    }
+    const { baseFare, perKmRate, platformFee } = req.body || {};
+    const b = Number(baseFare);
+    const p = Number(perKmRate);
+    const f = Number(platformFee);
+    if (!Number.isFinite(b) || b < 0 || !Number.isFinite(p) || p < 0 || !Number.isFinite(f) || f < 0) {
+      return res.status(400).json({ error: 'baseFare, perKmRate, and platformFee must be non-negative numbers.' });
+    }
+
+    db.prepare('UPDATE pricing SET base_fare = ?, per_km_rate = ?, platform_fee = ? WHERE category = ?')
+      .run(b, p, f, category);
+
+    const updated = db.prepare('SELECT * FROM pricing WHERE category = ?').get(category);
+    res.json({ pricing: updated });
+  });
+
+  app.patch('/api/admin/tickets/:id', auth, requireRole('admin'), (req, res) => {
+    const { status, resolutionNote = '' } = req.body || {};
+    if (!['open', 'in_review', 'resolved'].includes(status)) {
+      return res.status(400).json({ error: 'Ticket status must be open, in_review, or resolved.' });
+    }
+    const existing = db.prepare('SELECT * FROM support_tickets WHERE id = ?').get(req.params.id);
+    if (!existing) return res.status(404).json({ error: 'Support ticket not found.' });
+
+    const now = new Date().toISOString();
+    db.prepare('UPDATE support_tickets SET status = ?, resolution_note = ?, updated_at = ? WHERE id = ?')
+      .run(status, String(resolutionNote || existing.resolution_note), now, existing.id);
+
+    const updated = db.prepare('SELECT * FROM support_tickets WHERE id = ?').get(existing.id);
+    res.json({ ticket: updated });
+  });
+
+  app.patch('/api/admin/rides/:id/cancel', auth, requireRole('admin'), (req, res) => {
+    const row = db.prepare('SELECT * FROM rides WHERE id = ?').get(req.params.id);
+    if (!row) return res.status(404).json({ error: 'Ride not found.' });
+    if (row.status === 'completed' || row.status === 'cancelled') {
+      return res.status(409).json({ error: `Ride is already ${row.status}.` });
+    }
+    const now = new Date().toISOString();
+    db.prepare("UPDATE rides SET status = 'cancelled', updated_at = ? WHERE id = ?").run(now, row.id);
+    if (row.driver_id) {
+      db.prepare('UPDATE drivers SET is_available = 1 WHERE id = ?').run(row.driver_id);
+    }
+    db.prepare("UPDATE payments SET status = 'refunded' WHERE ride_id = ?").run(row.id);
+
+    const updated = db.prepare('SELECT * FROM rides WHERE id = ?').get(row.id);
+    const ride = serializeRide(db, updated);
+    emitEvent('ride:updated', ride);
+    res.json({ ride });
+  });
+
   return app;
+}
+
+function buildReceiptPayload(db, rideId, latestOutcome = null) {
+  const row = db.prepare('SELECT * FROM rides WHERE id = ?').get(rideId);
+  const payment = db.prepare('SELECT * FROM payments WHERE ride_id = ? ORDER BY created_at DESC LIMIT 1').get(rideId);
+  const ride = serializeRide(db, row);
+
+  return {
+    receiptId: `RCPT-${ride.id}`,
+    adapter: latestOutcome?.adapter || MockPaymentSandboxAdapter.ADAPTER_NAME,
+    rideId: ride.id,
+    city: ride.city,
+    pickup: ride.pickup,
+    dropoff: ride.dropoff,
+    vehicle: ride.vehicle,
+    distanceKm: ride.distanceKm,
+    discountApplied: ride.discountApplied,
+    promoCode: ride.promoCode || null,
+    totalAmount: ride.fareTotal,
+    rideStatus: ride.status,
+    issuedAt: payment?.created_at || ride.createdAt,
+    payment: {
+      id: payment?.id || `pay_${ride.id}`,
+      method: payment?.method || ride.paymentMethod,
+      status: payment?.status || 'authorized',
+      referenceCode: payment?.reference_code || `DEMO-${ride.id}`
+    }
+  };
+}
+
+function getOrCreatePrivacyPrefs(db, userId) {
+  let row = db.prepare('SELECT * FROM privacy_preferences WHERE user_id = ?').get(userId);
+  if (!row) {
+    const now = new Date().toISOString();
+    db.prepare(`
+      INSERT INTO privacy_preferences (user_id, share_live_location, promotional_updates, usage_analytics, deletion_requested, deletion_reason, updated_at)
+      VALUES (?, 1, 0, 1, 0, '', ?)
+    `).run(userId, now);
+    row = db.prepare('SELECT * FROM privacy_preferences WHERE user_id = ?').get(userId);
+  }
+  return row;
+}
+
+function serializePrivacyPrefs(row) {
+  return {
+    userId: row.user_id,
+    shareLiveLocation: Boolean(row.share_live_location),
+    promotionalUpdates: Boolean(row.promotional_updates),
+    usageAnalytics: Boolean(row.usage_analytics),
+    deletionRequested: Boolean(row.deletion_requested),
+    deletionReason: row.deletion_reason || '',
+    updatedAt: row.updated_at
+  };
 }
 
 export function advanceSyntheticGpsForRide(db, row) {

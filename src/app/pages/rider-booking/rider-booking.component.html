@@ -180,9 +180,12 @@
             </p>
           </div>
 
-          <!-- Payment Selection -->
+          <!-- Payment Sandbox Selection -->
           <div class="zg-payment-box">
-            <h2>Payment method</h2>
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px;">
+              <h2 style="margin: 0;">Payment method (Sandbox)</h2>
+              <span class="zg-sandbox-tag">Mock Adapter</span>
+            </div>
             <div class="zg-payment-options">
               <button
                 type="button"
@@ -194,9 +197,26 @@
                 {{ pm }}
               </button>
             </div>
+            <label class="zg-fail-toggle">
+              <input type="checkbox" [(ngModel)]="simulatePaymentFailure" />
+              <span>Simulate payment failure (test declined UPI/Card handling)</span>
+            </label>
           </div>
 
-          <p class="zg-error-msg" *ngIf="bookingError">{{ bookingError }}</p>
+          <div class="zg-pay-fail-box" *ngIf="paymentFailed && bookingError">
+            <strong>Payment Failed</strong>
+            <p>{{ bookingError }}</p>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button type="button" class="zg-btn zg-btn-primary" (click)="simulatePaymentFailure = false; confirmBooking()">
+                Retry {{ selectedPayment }}
+              </button>
+              <button type="button" class="zg-btn zg-btn-secondary" (click)="retryWithCash()">
+                Switch to Cash
+              </button>
+            </div>
+          </div>
+
+          <p class="zg-error-msg" *ngIf="bookingError && !paymentFailed">{{ bookingError }}</p>
 
           <div class="zg-confirm-actions">
             <button type="button" class="zg-btn zg-btn-primary zg-full-btn" [disabled]="isSubmitting" (click)="confirmBooking()">
@@ -255,6 +275,12 @@
               <span>{{ liveCountdownText || 'Live ride tracking active...' }}</span>
             </div>
             <div class="zg-demo-controls">
+              <button type="button" class="zg-btn zg-btn-secondary" (click)="triggerTripShare()">
+                Share Trip (Prototype)
+              </button>
+              <button type="button" class="zg-btn zg-btn-outline" (click)="triggerEmergencyPrototype()">
+                Safety / SOS UI (Prototype)
+              </button>
               <button
                 type="button"
                 class="zg-btn zg-btn-outline"
@@ -263,6 +289,24 @@
               >
                 Cancel Ride
               </button>
+            </div>
+
+            <p class="zg-proto-safety-note" *ngIf="safetyFeedback">{{ safetyFeedback }}</p>
+
+            <div class="zg-emergency-box" *ngIf="emergencyModalOpen">
+              <div class="zg-proto-banner">
+                <strong>Prototype Only:</strong> Emergency services (112 / police) are NOT connected. This UI logs demo incidents for review.
+              </div>
+              <textarea
+                [(ngModel)]="incidentText"
+                rows="2"
+                placeholder="Describe a prototype safety concern..."
+                class="zg-rating-notes"
+              ></textarea>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button type="button" class="zg-btn zg-btn-dark" (click)="submitSafetyIncident()">Log Incident (Demo)</button>
+                <button type="button" class="zg-btn zg-btn-secondary" (click)="emergencyModalOpen = false">Close</button>
+              </div>
             </div>
           </div>
 
@@ -315,8 +359,21 @@
               <button type="button" class="zg-btn zg-btn-primary" (click)="submitRating()">
                 {{ ratingSubmitted ? 'Rating Saved!' : 'Submit Rating' }}
               </button>
-              <a routerLink="/trips" class="zg-btn zg-btn-secondary">View Trip History</a>
+              <button type="button" class="zg-btn zg-btn-secondary" (click)="openReceipt()">
+                View Receipt
+              </button>
+              <a routerLink="/trips" class="zg-btn zg-btn-secondary">Trip History</a>
               <button type="button" class="zg-btn zg-btn-outline" (click)="startNewRide()">Book Another Ride</button>
+            </div>
+
+            <div class="zg-receipt-card" *ngIf="receiptData as rcpt">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <strong>{{ rcpt.receiptId }}</strong>
+                <span class="zg-sandbox-tag">{{ rcpt.payment.status | uppercase }}</span>
+              </div>
+              <p class="zg-rcpt-line">{{ rcpt.pickup }} &rarr; {{ rcpt.dropoff }}</p>
+              <p class="zg-rcpt-line">Method: {{ rcpt.payment.method }} ({{ rcpt.payment.referenceCode }})</p>
+              <p class="zg-rcpt-line"><strong>Total Paid: &#8377;{{ rcpt.totalAmount }}</strong> &bull; {{ rcpt.adapter }}</p>
             </div>
           </div>
 

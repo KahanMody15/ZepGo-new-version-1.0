@@ -11,6 +11,7 @@ import { RiderBookingComponent } from './pages/rider-booking/rider-booking.compo
 import { ProfilePageComponent } from './pages/profile-page/profile-page.component';
 import { TripsPageComponent } from './pages/trips-page/trips-page.component';
 import { DriverDashboardComponent } from './pages/driver-dashboard/driver-dashboard.component';
+import { AdminDashboardComponent } from './pages/admin-dashboard/admin-dashboard.component';
 import { ServicePageComponent } from './pages/service-page/service-page.component';
 import { SafetyPageComponent } from './pages/safety-page/safety-page.component';
 import { CitiesPageComponent } from './pages/cities-page/cities-page.component';
@@ -50,6 +51,7 @@ export const routes: Routes = [
   { path: 'signup', component: AuthPageComponent, data: { mode: 'signup' } },
   { path: 'rider', component: RiderBookingComponent },
   { path: 'driver', component: DriverDashboardComponent },
+  { path: 'admin', component: AdminDashboardComponent },
   { path: 'profile', component: ProfilePageComponent },
   { path: 'trips', component: TripsPageComponent },
 

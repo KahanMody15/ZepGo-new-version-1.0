@@ -31,7 +31,14 @@ export function initDatabase(dbPath = process.env.SQLITE_PATH || DEFAULT_DB_PATH
   const schemaSql = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8');
   db.exec(schemaSql);
 
+  // Safe migration for existing local SQLite databases missing Day 6 columns
+  const driverCols = db.prepare('PRAGMA table_info(drivers)').all().map((c) => c.name);
+  if (!driverCols.includes('approval_status')) {
+    db.exec("ALTER TABLE drivers ADD COLUMN approval_status TEXT NOT NULL DEFAULT 'approved'");
+  }
+
   seedInitialData(db);
+  seedDay6Data(db);
   return db;
 }
 
@@ -140,4 +147,62 @@ function seedInitialData(db) {
     INSERT INTO ratings (id, ride_id, rider_id, driver_id, stars, tags, comment, created_at)
     VALUES ('rat_seed_1', 'ZG-842190', 'demo_rider_1', 'drv_3', 5, ?, 'Smooth airport dropoff.', ?)
   `).run(JSON.stringify(['On-time pickup', 'Clean vehicle']), past1);
+}
+
+function seedDay6Data(db) {
+  const now = new Date().toISOString();
+  const demoPass = hashPassword('demo1234');
+
+  // Ensure a pending driver approval test record exists for Admin review
+  const pendingUser = db.prepare('SELECT id FROM users WHERE id = ?').get('demo_driver_pending');
+  if (!pendingUser) {
+    db.prepare(`
+      INSERT INTO users (id, full_name, email, phone, password_hash, role, city, preferred_vehicle, is_demo_account, created_at)
+      VALUES ('demo_driver_pending', 'Rohan Parmar (Applicant)', 'applicant@zepgo.demo', '+91 98765 66778', ?, 'driver', 'Surat, IN', 'SUV', 1, ?)
+    `).run(demoPass, now);
+
+    db.prepare(`
+      INSERT INTO drivers (id, user_id, license_number, approval_status, is_online, is_available, city, current_area, map_x, map_y, rating, total_earnings, completed_trips, created_at)
+      VALUES ('drv_pending_1', 'demo_driver_pending', 'GJ05-APP-2026-88', 'pending', 0, 0, 'Surat, IN', 'Adajan Hub', 26, 44, 4.8, 0, 0, ?)
+    `).run(now);
+
+    db.prepare(`
+      INSERT INTO vehicles (id, driver_id, category, model, plate_number, seats, is_active)
+      VALUES ('veh_pending_1', 'drv_pending_1', 'SUV', 'Mahindra XUV.e8', 'GJ-05-ZP-2026', '6 seats', 1)
+    `).run();
+  }
+
+  const ticketCount = db.prepare('SELECT COUNT(*) AS count FROM support_tickets').get().count;
+  if (ticketCount === 0) {
+    const insertTicket = db.prepare(`
+      INSERT INTO support_tickets (id, user_id, user_name, ride_id, category, subject, description, status, resolution_note, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `);
+    insertTicket.run(
+      'TKT-101',
+      'demo_rider_1',
+      'Aarav Patel',
+      'ZG-842190',
+      'Payment & Receipt',
+      'UPI sandbox receipt copy needed',
+      'Testing downloadable GST-style trip receipt for airport Reserve ride.',
+      'open',
+      '',
+      now,
+      now
+    );
+    insertTicket.run(
+      'TKT-102',
+      'demo_driver_1',
+      'Karan Mehta',
+      'ZG-731044',
+      'Driver Support',
+      'Update vehicle RC renewal date (Test)',
+      'Sample ticket demonstrating driver compliance document review in Admin Dashboard.',
+      'in_review',
+      'Assigned to local Gujarat ops team.',
+      now,
+      now
+    );
+  }
 }

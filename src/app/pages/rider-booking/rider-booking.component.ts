@@ -5,7 +5,7 @@ import { RouterModule } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { SubnavComponent, SubnavLink } from '../../shared/subnav/subnav.component';
 import { AuthService } from '../../shared/services/auth.service';
-import { RiderBookingService } from '../../shared/services/rider-booking.service';
+import { ReceiptPayload, RiderBookingService } from '../../shared/services/rider-booking.service';
 import { RealtimeService } from '../../shared/services/realtime.service';
 import {
   CityLandmark,
@@ -57,6 +57,7 @@ export class RiderBookingComponent implements OnInit, OnDestroy {
   quotes: VehicleFareQuote[] = [];
   selectedVehicle: VehicleCategory = 'Sedan';
   selectedPayment: PaymentMethod = 'UPI (Demo)';
+  simulatePaymentFailure = false;
   promoInput = '';
   appliedPromo = '';
   promoMessage = '';
@@ -64,12 +65,17 @@ export class RiderBookingComponent implements OnInit, OnDestroy {
 
   routeError = '';
   bookingError = '';
+  paymentFailed = false;
   isSubmitting = false;
   step: 'route' | 'confirm' | 'active' = 'route';
 
   activeRide: RideBookingRecord | null = null;
   cancelConfirmOpen = false;
   liveCountdownText = '';
+  safetyFeedback = '';
+  emergencyModalOpen = false;
+  incidentText = '';
+  receiptData: ReceiptPayload | null = null;
 
   ratingStars = 5;
   selectedTags: string[] = ['On-time pickup'];
@@ -287,6 +293,7 @@ export class RiderBookingComponent implements OnInit, OnDestroy {
 
     this.isSubmitting = true;
     this.bookingError = '';
+    this.paymentFailed = false;
 
     const res = await this.bookingService.createBooking({
       city: this.selectedCity,
@@ -303,17 +310,22 @@ export class RiderBookingComponent implements OnInit, OnDestroy {
       discountApplied: quote.discount,
       paymentMethod: this.selectedPayment,
       promoCode: this.appliedPromo || undefined,
-      autoMatch: true
+      autoMatch: true,
+      simulatePaymentFailure: this.simulatePaymentFailure
     });
 
     this.isSubmitting = false;
 
     if (!res.ok || !res.ride) {
+      this.paymentFailed = Boolean(res.paymentFailed);
       this.bookingError = res.error || 'Could not create ride booking.';
       return;
     }
 
     this.activeRide = res.ride;
+    this.safetyFeedback = '';
+    this.receiptData = null;
+    this.emergencyModalOpen = false;
     this.ratingStars = 5;
     this.selectedTags = ['On-time pickup'];
     this.ratingComment = '';
@@ -321,6 +333,52 @@ export class RiderBookingComponent implements OnInit, OnDestroy {
     this.cancelConfirmOpen = false;
     this.step = 'active';
     this.scheduleAutomaticTripLifecycle(res.ride);
+  }
+
+  retryWithCash(): void {
+    this.selectedPayment = 'Cash';
+    this.simulatePaymentFailure = false;
+    this.paymentFailed = false;
+    this.bookingError = '';
+    void this.confirmBooking();
+  }
+
+  async triggerTripShare(): Promise<void> {
+    if (!this.activeRide) return;
+    const res = await this.bookingService.submitSafetyReport({
+      rideId: this.activeRide.id,
+      reportType: 'trip_share',
+      details: `Demo trip share link copied for ${this.activeRide.pickup} -> ${this.activeRide.dropoff}`
+    });
+    this.safetyFeedback = `Demo share link generated (zepgo.demo/track/${this.activeRide.id}). ${res.notice}`;
+  }
+
+  async triggerEmergencyPrototype(): Promise<void> {
+    if (!this.activeRide) return;
+    const res = await this.bookingService.submitSafetyReport({
+      rideId: this.activeRide.id,
+      reportType: 'sos_prototype',
+      details: `Prototype emergency help drawer opened during ride ${this.activeRide.id}`
+    });
+    this.emergencyModalOpen = true;
+    this.safetyFeedback = res.notice;
+  }
+
+  async submitSafetyIncident(): Promise<void> {
+    if (!this.activeRide || !this.incidentText.trim()) return;
+    await this.bookingService.submitSafetyReport({
+      rideId: this.activeRide.id,
+      reportType: 'safety_incident',
+      details: this.incidentText.trim()
+    });
+    this.incidentText = '';
+    this.emergencyModalOpen = false;
+    this.safetyFeedback = 'Safety incident logged for prototype Admin review (no live emergency services connected).';
+  }
+
+  async openReceipt(): Promise<void> {
+    if (!this.activeRide) return;
+    this.receiptData = await this.bookingService.fetchReceipt(this.activeRide.id);
   }
 
   private scheduleAutomaticTripLifecycle(ride: RideBookingRecord): void {

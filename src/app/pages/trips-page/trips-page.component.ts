@@ -2,7 +2,7 @@ import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { SubnavComponent, SubnavLink } from '../../shared/subnav/subnav.component';
-import { RiderBookingService } from '../../shared/services/rider-booking.service';
+import { ReceiptPayload, RiderBookingService } from '../../shared/services/rider-booking.service';
 import { RideBookingRecord } from '../../shared/services/rider-booking.types';
 
 @Component({
@@ -64,12 +64,28 @@ import { RideBookingRecord } from '../../shared/services/rider-booking.types';
 
             <div class="zg-trip-side">
               <strong>&#8377;{{ trip.fareTotal }}</strong>
-              <span>{{ trip.paymentMethod }}</span>
-              <button type="button" class="zg-btn zg-btn-secondary" (click)="bookAgain(trip)">
-                Book again
-              </button>
+              <span>{{ trip.paymentMethod }} &bull; {{ trip.paymentStatus || 'paid' }}</span>
+              <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                <button type="button" class="zg-btn zg-btn-outline" (click)="viewReceipt(trip.id)">
+                  Receipt
+                </button>
+                <button type="button" class="zg-btn zg-btn-secondary" (click)="bookAgain(trip)">
+                  Book again
+                </button>
+              </div>
             </div>
           </article>
+        </div>
+
+        <div class="zg-receipt-modal" *ngIf="selectedReceipt as r">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <strong>{{ r.receiptId }} &bull; {{ r.payment.status | uppercase }}</strong>
+            <button type="button" class="zg-btn zg-btn-outline" (click)="selectedReceipt = null">Close</button>
+          </div>
+          <p>{{ r.pickup }} &rarr; {{ r.dropoff }}</p>
+          <p>Vehicle: ZepGo {{ r.vehicle }} &bull; {{ r.distanceKm }} km</p>
+          <p>Method: {{ r.payment.method }} ({{ r.payment.referenceCode }})</p>
+          <p><strong>Total: &#8377;{{ r.totalAmount }}</strong> &bull; {{ r.adapter }}</p>
         </div>
       </div>
     </main>
@@ -173,6 +189,14 @@ import { RideBookingRecord } from '../../shared/services/rider-booking.types';
     }
     .zg-trip-side strong { font-size: 20px; }
     .zg-trip-side span { font-size: 12px; color: var(--zg-text-muted); margin-bottom: 4px; }
+    .zg-receipt-modal {
+      margin-top: 20px;
+      padding: 20px;
+      border-radius: 14px;
+      border: 1.5px solid var(--zg-green);
+      background: var(--zg-green-tint);
+    }
+    .zg-receipt-modal p { margin: 4px 0; font-size: 14px; }
     @media (max-width: 720px) {
       .zg-trip-card {
         flex-direction: column;
@@ -197,11 +221,16 @@ export class TripsPageComponent implements OnInit {
 
   trips: RideBookingRecord[] = [];
   filter: 'all' | 'completed' | 'cancelled' = 'all';
+  selectedReceipt: ReceiptPayload | null = null;
 
   ngOnInit(): void {
     this.booking.trips$.subscribe((list) => {
       this.trips = list;
     });
+  }
+
+  async viewReceipt(id: string): Promise<void> {
+    this.selectedReceipt = await this.booking.fetchReceipt(id);
   }
 
   get filteredTrips(): RideBookingRecord[] {
